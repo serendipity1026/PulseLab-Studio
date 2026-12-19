@@ -6,7 +6,9 @@
   "scripts": {
     "build": "node scripts/build-web.cjs",
     "desktop": "node scripts/build-desktop.cjs",
-    "test": "node --test"
+    "test": "node --test",
+    "postdesktop": "node scripts/sync.cjs desktop",
+    "sync": "node scripts/sync.cjs retry"
   },
   "engines": {
     "node": ">=22"

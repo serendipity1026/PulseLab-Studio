@@ -1,0 +1,39 @@
+const {execFileSync: exec} = require('node:child_process')
+const env = {...process.env, PULSELAB_SYNC_CHILD:'1', GCM_INTERACTIVE:'never', GIT_TERMINAL_PROMPT:'0'}
+function git(...args) {
+  return exec('git',args,{env,encoding:'utf8'}).trim()
+}
+const repo = 'serendipity1026/PulseLab-Studio'
+const url = 'https://github.com/'+repo+'.git'
+function check(ok, reason) { if (!ok) throw Error(reason) }
+function sync() {
+  if (process.env.PULSELAB_SYNC_CHILD) return
+  if (!git('config','--local','--list').toLowerCase().split('\n').includes('pulselab.autosync=true')) return
+  check(git('branch','--show-current')==='main','Only main can sync')
+  for(const flags of [[],['--push']]) check(git('remote','get-url',...flags,'--all','origin')===url,'Unexpected origin')
+  const mode=process.argv[2]
+  if(mode==='desktop'){
+    check(!git('diff','--cached','--name-only'),'Review staged files first')
+    exec(process.execPath,['--test'],{stdio:'inherit'})
+    const files=git('ls-files','-m','-o','--exclude-standard','--','src','scripts','tests','docs','assets','examples','package*.json','*.md','.gitignore','.gitattributes')
+    if(files){
+      for(const name of files.split('\n')) check(/\.(js|cjs|mjs|css|html|cs|c|wgsl|md|json|py|svg|ico|png|wasm)$|^\.git(ignore|attributes)$/i.test(name),'Review file before committing '+name)
+      git('add','-A','--','src','scripts','tests','docs','assets','examples','package*.json','*.md','.gitignore','.gitattributes')
+      git('commit','-m','Upgrade PulseLab Studio '+require('../package.json').version)
+    }
+  }
+  const head=git('rev-parse','HEAD')
+  const base=git('rev-parse','origin/main')
+  if(head===base)return
+  const names=git('diff','--name-only',base,head).split('\n')
+  for(const n of names)check(!/(^|\/)(\.env|node_modules|StudioData|TestData|models|measurements|checkpoints)|\.(gguf|safetensors|pem|key|pfx|lib|sub|mod|dll|exe|zip|raw)$/i.test(n),'Excluded file '+n)
+  const auth=exec('git',['credential','fill'],{env,encoding:'utf8',input:'protocol=https\nhost=github.com\nusername=serendipity1026\n\n'})
+  const token=auth.match(/^password=([^\r\n]+)/m)?.[1]
+  check(token && /^[A-Za-z0-9_.-]+$/.test(token),'GitHub sign-in required')
+  const data=JSON.parse(exec(process.env.SystemRoot+'\\System32\\curl.exe',['-fsS','--max-time','25','--config','-','https://api.github.com/repos/'+repo],{encoding:'utf8',input:'header = "Authorization: Bearer '+token+'"\n'}))
+  check(data.id===1503307889 && data.private===true && data.full_name===repo,'Private repository check failed')
+  git('push','origin',head+':refs/heads/main')
+  check(git('ls-remote','origin','refs/heads/main').startsWith(head),'Remote readback failed')
+  console.log('PulseLab synced '+head.slice(0,10))
+}
+try{sync()}catch(e){console.error('PulseLab sync stopped. Check git status and retry with npm run sync. '+e.message.split('\n')[0]);process.exitCode=1}

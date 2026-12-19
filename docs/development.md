@@ -46,3 +46,9 @@ $p.ExitCode
 ## 数据边界
 
 工程只纳入精选算例。实测数据、断点和厂商模型分别存放在根目录的 measurements、checkpoints 和 models 中，这些路径已忽略。不要提交本机 WebView2 数据目录、模型权重或含厂商库正文的导出网表。仓库里的 LM741 按钮从本机读取模型，需核对管脚顺序。
+
+## 本机升级同步
+
+本机已启用项目级 Git 自动同步。更新源码后运行 `npm run build` 和 `npm run desktop`。桌面构建成功后执行测试，自动提交约定目录内的源码变更，检查目标库仍为私有后推送 main。手工提交也会触发本地 post-commit 钩子。新克隆默认不启用。
+
+有暂存变更、需人工检查的文件或远端冲突时先查看 `git status`。已提交但推送失败可运行 `npm run sync`。关闭自动同步用 `git config --local pulselab.autoSync false`。原始开发目录和运行时数据不在同步范围内。
