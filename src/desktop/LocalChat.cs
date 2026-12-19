@@ -20,10 +20,12 @@ class LocalChat:IDisposable{
  void Post(Action act){try{if(!closed)window.BeginInvoke(act);}catch(InvalidOperationException){}}
  void Start(){
   var dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Inference");
-  if(!File.Exists(Path.Combine(dir,"qwen35.gguf")))throw new Exception("未找到 Inference 目录下的 Qwen3.5 文本权重。");
+  var weights=File.Exists(Path.Combine(dir,"..","installed.flag"))?Path.GetFullPath(Path.Combine(dir,@"..\..\..\Inference")):dir;
+  if(!File.Exists(Path.Combine(weights,"qwen35.gguf")))throw new Exception("未找到 Inference 目录下的 Qwen3.5 文本权重。");
   var info=new ProcessStartInfo("node.exe","local.mjs"){
    WorkingDirectory=dir,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,UseShellExecute=false,
    RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=new UTF8Encoding(false)};
+  info.EnvironmentVariables["PULSELAB_MODEL"]=Path.Combine(weights,"qwen35.gguf");
   var p=new Process(){StartInfo=info,EnableRaisingEvents=true};
   p.ErrorDataReceived+=(s,e)=>{if(Array.IndexOf(Environment.GetCommandLineArgs(),"--test")>=0)Console.Error.WriteLine(e.Data);};p.OutputDataReceived+=(s,e)=>{if(e.Data!=null&&e.Data.StartsWith("PULSE"))Post(()=>{
     if(p!=child||closed)return;if(!e.Data.Contains("\"progress\":")){active=null;idle.Start();}send("chat:"+e.Data.Substring(5));

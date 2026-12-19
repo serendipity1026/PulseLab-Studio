@@ -28,6 +28,10 @@ const files = [
 run('System32/tar.exe', ['-xf',zip,'-C',sdk,...files])
 for (const file of files) fs.copyFileSync(path.join(sdk,file),path.join('dist',path.basename(file)))
 const source = fs.readdirSync('src/desktop').filter(f=>f.endsWith('.cs')).map(f=>path.resolve('src/desktop',f))
+const app=source.findIndex(f=>f.endsWith('App.cs'))
+const host=fs.readFileSync(source[app],'utf8').replace('PulseLab Studio 44.0','PulseLab Studio '+require('./manual.cjs').label)
+source[app]=path.resolve('.cache/App.cs')
+fs.writeFileSync(source[app],host)
 run('Microsoft.NET/Framework64/v4.0.30319/csc.exe', [
   '/nologo','/codepage:65001','/target:winexe','/platform:x64','/win32icon:'+path.resolve('assets/PulseLab.ico'),
   '/out:'+path.resolve('dist/PulseLab-Studio-44.0.exe'),'/reference:System.Web.Extensions.dll',

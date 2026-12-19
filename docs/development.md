@@ -52,3 +52,7 @@ $p.ExitCode
 本机已启用项目级 Git 自动同步。更新源码后运行 `npm run desktop`，它会先重建网页。桌面构建成功后执行测试，自动提交约定目录内的源码变更，检查目标库仍为私有后推送 main。手工提交也会触发本地 post-commit 钩子。新克隆默认不启用。
 
 有暂存变更、需人工检查的文件或远端冲突时先查看 `git status`。已提交但推送失败可运行 `npm run sync`。关闭自动同步用 `git config --local pulselab.autoSync false`。原始开发目录和运行时数据不在同步范围内。
+
+## 桌面发布与文档
+
+在已配置 pulselab.installDir 的主工作区运行 npm run desktop。系统按 package.json 版本与源码摘要生成构建编号，刷新中英文 README、docs/manual.md、离线使用说明书和首页截图，并在自测和推送后切换桌面快捷方式。按 F1 打开当前版本说明书。新功能的操作步骤和验证结果请维护在 docs/experiments.md，自动索引只覆盖固定按钮。历史实验数据保留原测试版本。安装目录按构建编号分开，运行时沿用原有用户目录和本机权重。已打开的旧窗口请保存后重新启动。

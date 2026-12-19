@@ -172,3 +172,10 @@ polishStudio();;(function(){
  }).observe(el('qfeed'),{childList:true,subtree:true})
 })()
 ;
+
+window.addEventListener('keydown',event=>{
+ if(event.key!=='F1')return
+ event.preventDefault()
+ if(window.chrome?.webview)window.chrome.webview.postMessage('manual')
+ else window.open('Manual.html','_blank')
+})

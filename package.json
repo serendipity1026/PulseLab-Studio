@@ -1,21 +1,23 @@
 {
   "name": "pulselab-studio",
-  "version": "44.0.0",
+  "version": "44.1.0",
   "private": true,
   "description": "Power electronics workbench for Windows",
   "scripts": {
     "build": "node scripts/build-web.cjs",
     "desktop": "node scripts/build-desktop.cjs",
     "test": "node --test",
-    "postdesktop": "node scripts/sync.cjs desktop",
+    "postdesktop": "node scripts/release.cjs",
     "sync": "node scripts/sync.cjs retry",
-    "predesktop": "node scripts/build-web.cjs"
+    "predesktop": "npm run build",
+    "prebuild": "node scripts/manual.cjs"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
     "eecircuit-engine": "1.9.0",
+    "marked": "15.0.12",
     "pdfjs-dist": "5.4.624"
   }
 }

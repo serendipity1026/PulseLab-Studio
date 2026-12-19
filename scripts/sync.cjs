@@ -17,7 +17,7 @@ function sync() {
     exec(process.execPath,['--test'],{stdio:'inherit'})
     const files=git('ls-files','-m','-o','--exclude-standard','--','src','scripts','tests','docs','assets','examples','package*.json','*.md','.gitignore','.gitattributes')
     if(files){
-      for(const name of files.split('\n')) check(/\.(js|cjs|mjs|css|html|cs|c|wgsl|md|json|py|svg|ico|png|wasm)$|^\.git(ignore|attributes)$/i.test(name),'Review file before committing '+name)
+      for(const name of files.split('\n')) check(/\.(ps1|js|cjs|mjs|css|html|cs|c|wgsl|md|json|py|svg|ico|png|wasm)$|^\.git(ignore|attributes)$/i.test(name),'Review file before committing '+name)
       git('add','-A','--','src','scripts','tests','docs','assets','examples','package*.json','*.md','.gitignore','.gitattributes')
       git('commit','-m','Upgrade PulseLab Studio '+require('../package.json').version)
     }

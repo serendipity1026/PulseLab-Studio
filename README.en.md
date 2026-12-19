@@ -4,6 +4,12 @@
 
 A Windows workbench for designing power converters, testing switch-level circuits and comparing models with recorded measurements. The desktop interface is in Chinese.
 
+<!-- release -->
+**Build 44.1.0 · e99e71bfb5** · 27 tools · [User guide](docs/manual.md)
+
+SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪生实验 · 代码生成 · 工程管理 · 双脉冲 · 原理图 · 自主实验 · 磁场分析 · PCB / EMI · 电热联合 · 数字控制 · 虚拟仪器 · 设备群 · 器件库 · 数值验证 · 工作空间 · 器件模型 · 三维电磁 · PCB 设计 · GPU 瞬态 · 材料装配 · 辐射方向图 · S 参数
+<!-- /release -->
+
 ![Design workspace](docs/images/studio.png)
 
 ## Build for Windows x64

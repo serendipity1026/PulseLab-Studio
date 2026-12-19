@@ -1,6 +1,6 @@
 import {getLlama,LlamaCompletion,LlamaLogLevel} from 'node-llama-cpp'
 import {createInterface} from 'node:readline'
-const modelPath='qwen35.gguf'
+const modelPath=process.env.PULSELAB_MODEL || 'qwen35.gguf'
 const send=data=>console.log('PULSE'+JSON.stringify(data))
 let engine,model,ctx,activeId,abort,last=-1
 process.stdin.on("end",()=>abort?.abort())

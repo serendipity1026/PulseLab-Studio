@@ -34,7 +34,7 @@ class Studio {
  if(test){window.ShowInTaskbar=false;window.Opacity=0;}
  window.Shown+=async (s,e)=>{
  try{
- var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(root,test?"TestData44":"StudioData44"),null);
+ var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(!test && File.Exists(Path.Combine(root,"installed.flag")) ? Path.GetFullPath(Path.Combine(root,@"..\..")) : root,test?"TestData44":"StudioData44"),null);
  await view.EnsureCoreWebView2Async(env);
  var core=view.CoreWebView2;
  core.Settings.AreDefaultContextMenusEnabled=false;
@@ -46,6 +46,7 @@ class Studio {
  var telemetry=new Telemetry(msg=>core.PostWebMessageAsString(msg));window.FormClosing+=(s1,e1)=>telemetry.Dispose();core.WebMessageReceived+=(sender,args)=>{
   if(args.Source!=new Uri(page).AbsoluteUri)return;
   string action=args.TryGetWebMessageAsString();
+  if(action=="manual"){Process.Start(Path.Combine(root,"Manual.html"));return;}
   window.BeginInvoke(new Action(()=>{if(action.StartsWith("pluswin:")){int j;if(int.TryParse(action.Substring(8),out j)&&j>=0&&j<27)Process.Start(Application.ExecutablePath,"--view "+j);}else if(action=="plusprint")core.ShowPrintUI();else if(action.StartsWith("chat:"))chat.Handle(action.Substring(5));else if(action.StartsWith("bench:"))loop.Handle(action);else if(action.StartsWith("dt:"))telemetry.Handle(action);else window.Command(action);}));
  };
  window.Resize+=(sender,args)=>{if(!window.IsDisposed&&!view.IsDisposed)core.PostWebMessageAsString(window.WindowState==FormWindowState.Maximized?"restore":"expand");};

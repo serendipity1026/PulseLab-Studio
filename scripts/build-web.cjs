@@ -29,7 +29,8 @@ const html = web('shell.html').replace('<!-- WEB_ENTRY -->', () => '<script>\n' 
 assert(html.includes('const Pro='))
 const write = (file, value) => fs.writeFileSync('dist/' + file, value)
 fs.mkdirSync('dist/Inference', {recursive:true})
-write('PulseLab-44.html', html)
+const release=require('./manual.cjs')
+write('PulseLab-44.html', html.replaceAll('44.0',release.label).replace('<b>'+release.label+'</b>', '<b title="'+release.label+'">'+release.version+'</b>'))
 const engine = read('node_modules/eecircuit-engine/dist/eecircuit-engine.mjs').trim()
 const marker = 'export { o as Simulation };'
 assert(engine.includes(marker), 'Unexpected engine export. Restore package-lock.json and run npm ci.')
