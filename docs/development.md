@@ -49,6 +49,6 @@ $p.ExitCode
 
 ## 本机升级同步
 
-本机已启用项目级 Git 自动同步。更新源码后运行 `npm run build` 和 `npm run desktop`。桌面构建成功后执行测试，自动提交约定目录内的源码变更，检查目标库仍为私有后推送 main。手工提交也会触发本地 post-commit 钩子。新克隆默认不启用。
+本机已启用项目级 Git 自动同步。更新源码后运行 `npm run desktop`，它会先重建网页。桌面构建成功后执行测试，自动提交约定目录内的源码变更，检查目标库仍为私有后推送 main。手工提交也会触发本地 post-commit 钩子。新克隆默认不启用。
 
 有暂存变更、需人工检查的文件或远端冲突时先查看 `git status`。已提交但推送失败可运行 `npm run sync`。关闭自动同步用 `git config --local pulselab.autoSync false`。原始开发目录和运行时数据不在同步范围内。
