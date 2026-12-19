@@ -1,7 +1,7 @@
 const {execFileSync: exec} = require('node:child_process')
 const env = {...process.env, PULSELAB_SYNC_CHILD:'1', GCM_INTERACTIVE:'never', GIT_TERMINAL_PROMPT:'0'}
 function git(...args) {
-  return exec('git',args,{env,encoding:'utf8'}).trim()
+  return exec('git',['-c','http.lowSpeedLimit=1','-c','http.lowSpeedTime=20',...args],{env,encoding:'utf8',timeout:60000}).trim()
 }
 const repo = 'serendipity1026/PulseLab-Studio'
 const url = 'https://github.com/'+repo+'.git'

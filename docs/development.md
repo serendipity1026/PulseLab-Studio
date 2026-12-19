@@ -55,4 +55,4 @@ $p.ExitCode
 
 ## 桌面发布与文档
 
-在已配置 pulselab.installDir 的主工作区运行 npm run desktop。系统按 package.json 版本与源码摘要生成构建编号，刷新中英文 README、docs/manual.md、离线使用说明书和首页截图，并在自测和推送后切换桌面快捷方式。按 F1 打开当前版本说明书。新功能的操作步骤和验证结果请维护在 docs/experiments.md，自动索引只覆盖固定按钮。历史实验数据保留原测试版本。安装目录按构建编号分开，运行时沿用原有用户目录和本机权重。已打开的旧窗口请保存后重新启动。
+在已配置 pulselab.installDir 的主工作区运行 npm run desktop。系统按 package.json 版本与源码摘要生成构建编号，刷新中英文 README、docs/manual.md、离线使用说明书和首页截图，并在自测通过后切换桌面快捷方式，再同步私有库。按 F1 打开当前版本说明书。新功能的操作步骤和验证结果请维护在 docs/experiments.md，自动索引只覆盖固定按钮。历史实验数据保留原测试版本。安装目录按构建编号分开，运行时沿用原有用户目录和本机权重。已打开的旧窗口请保存后重新启动。

@@ -25,8 +25,8 @@ if(!fs.existsSync(dest)){
 }
 for(const f of ['PulseLab-44.html','Manual.html'])if(!fs.readFileSync(path.join(dest,f),'utf8').includes(label))throw Error('Version mismatch')
 check(dest,'style')
-node('scripts/sync.cjs','desktop')
-if(git('rev-parse','HEAD')!==git('ls-remote','origin','refs/heads/main').split(/\s/)[0])throw Error('Remote mismatch')
+node('--test')
 const ps=fs.readFileSync('scripts/shortcuts.ps1','utf8')
 run('powershell.exe',['-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(ps,'utf16le').toString('base64')],{env:{...process.env,PL_HOME:root,PL_RELEASE:dest,PL_VERSION:label},stdio:'inherit'})
 console.log('Installed',label,dest)
+node('scripts/sync.cjs','desktop')
