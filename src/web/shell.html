@@ -1,0 +1,835 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PulseLab Studio 44.0</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1580px;background:#080f18;color:#e5edf6;font:14px "Microsoft YaHei",sans-serif;padding:0 3% 30px;--mint:#57e5c0;--gold:#ffbd70;--line:#263648}header,nav,.row,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding:17px 0;border-bottom:1px solid var(--line)}strong{font:700 19px Arial;letter-spacing:2px}b,a,summary{color:var(--mint)}small,label,footer,p{color:#9eb1c6}small{font-size:12px}button,select,input{font:inherit;border-radius:7px;background:#172535;color:inherit;border:1px solid #304358;padding:8px 12px;cursor:pointer}button:hover,button.active,select:hover,input:focus{border-color:var(--mint);color:var(--mint)}button.active{background:#113937}button:disabled{opacity:.5}nav{margin:22px 0}nav button{font:600 15px Arial;padding:11px 23px}h1{font-size:26px;margin:0 0 6px}h3{font-size:15px;margin:0}p{line-height:1.8;margin:5px 0 13px}main{display:grid;grid-template-columns:282px minmax(0,1fr);gap:16px;align-items:start}section,aside,details,.tile{background:#101b28;border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}aside{padding:16px}#fields label{display:grid;grid-template-columns:1fr 78px 35px;align-items:center;gap:6px;margin:11px 0 0;font-size:13px}input{padding:6px 3px;width:100%;background:#0a131e;color:#e1f7ff;font:15px Consolas;text-align:right;cursor:text}input:invalid{border-color:#fa806c}input[type=range]{accent-color:var(--mint);padding:0;cursor:pointer}hr{border:0;border-top:1px solid var(--line);margin:15px 0}#slider{margin:10px 0}#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:13px}.tile{padding:14px 16px}.tile div{font:clamp(21px,2.1vw,32px) Consolas;margin-top:6px;letter-spacing:-1px}.tile:first-child div{color:var(--mint)}.tile span{font:13px Consolas;color:#9eb1c6;letter-spacing:0}canvas{width:100%;height:298px;display:block;touch-action:pan-y}#sweep{height:208px}#below{display:grid;grid-template-columns:1.6fr 1fr;gap:13px;margin-top:13px}#trace,#hint{font:13px/1.6 Consolas,"Microsoft YaHei";min-height:22px;color:#bccede}.gold{color:var(--gold)}.mint{color:var(--mint)}#audit div{border-bottom:1px solid var(--line);padding:9px 0;font-size:13px;color:#acc0d3}#audit strong{font:14px Consolas;color:white;letter-spacing:0}footer,details{margin-top:14px;line-height:1.9}summary{cursor:pointer}#circuit{max-width:385px;width:42%}#intro{margin-bottom:16px}#intro p{margin:0}#buck{width:100%;border:0;height:1080px}button.main{background:var(--mint);color:#0a2825;font-weight:bold}#warn{color:#ffbc76;margin:10px 0}#models{overflow-wrap:anywhere}#audit p{font-size:13px;margin-top:12px}#legend{font-size:13px;margin-top:8px}#panel{min-width:0}select{max-width:100%}#file,[hidden]{display:none!important}
+@media(max-width:1120px){#below{grid-template-columns:100%}#circuit{display:none}.tile{padding:10px}main{grid-template-columns:255px minmax(0,1fr)}}
+@media(max-width:820px){main{grid-template-columns:100%}#panel{grid-row:1}nav button{padding:10px 14px}nav{gap:6px}#cards{grid-template-columns:1fr 1fr}section{padding:12px}canvas{height:265px}#intro h1{font-size:22px}.actions{gap:6px}button{padding:7px 9px;font-size:13px}#buck{height:1600px}}
+</style>
+<div id=chrome>
+<div id=brand><svg viewBox="0 0 42 36" width="38" height="35" fill="none"><path d="M5 32V5h10a8 8 0 0 1 0 16H5" stroke="#47e8c3" stroke-width="5.5"/><path d="M4 15h8v-5h4v5h12V9h5v6h5" stroke="#47e8c3" stroke-width="2.2"/><circle cx="38" cy="15" r="2.5" fill="#ffb95a"/></svg><strong>PulseLab <span>Studio</span></strong></div>
+<nav id=tabs></nav>
+<div id=stretch></div><small id=ver>44.0</small><button id=cbig aria-pressed=false>大字模式</button>
+<div id=controls42>
+<button id=wMin aria-label="最小化" title="最小化"><svg><path d="M2 8h12"/></svg></button>
+<button id=wMax aria-label="最大化" title="最大化"><svg><path d="M3 3h10v10H3z"/></svg></button>
+<button id=wClose aria-label="关闭" title="关闭"><svg><path d="m3 3 10 10M13 3 3 13"/></svg></button>
+</div></div>
+<header><strong><b>∿</b> PULSELAB STUDIO <small> / 4.1</small></strong><div class=actions id=tools><button onclick="save()">导出工况</button><button onclick="$('#file').click()">导入工况</button><input id=file type=file accept=".json"><button onclick="waveCSV()">波形 CSV</button><button id=export onclick="scanCSV()">扫描 CSV</button><button class=main onclick="png()">导出波形图</button></div></header>
+<style>
+#book{--edge:#2b4055}#book h1{margin:8px 0;font-size:25px}#book p{font-size:13px}#bquery{width:min(100%,420px);font:15px "Microsoft YaHei";text-align:left;padding:12px 16px;cursor:text}#bfilters,#bquick{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}#book button{font-size:13px}#blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}#book .bcard{background:#101c2b;padding:15px;border:1px solid var(--edge);border-radius:13px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:155px}#book .bcard:hover{border-color:#58dabb;background:#142537}#book .bcard h3{font-size:17px;margin:9px 0 3px}#book .bcard p{margin-bottom:8px}#book .bcard .fav{font-size:21px;padding:0 6px;background:transparent;border:0;color:#ffc074}#book .kind{font-size:12px;border-radius:6px;padding:4px 8px;color:var(--mint);background:#113632}#book .est{color:#ffc178;background:#392e23}#book .mini{width:86px;height:23px}#book .hero{padding:20px 22px;background:linear-gradient(115deg,#112936,#101c2a 80%);border:1px solid #244254;border-radius:15px}#book .hero p{margin:0}#book #bwork{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;margin:14px 0;align-items:start}#bparams label{display:grid;grid-template-columns:1fr 86px 34px;align-items:center;gap:5px;margin:13px 0}#bparams input{cursor:text}#bplot{height:360px;cursor:crosshair}#bmetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-bottom:12px}#bmetrics .tile{padding:12px}#bmetrics .tile div{font-size:21px}#bmsg,#berror{color:#ffbc70;line-height:1.8}#bread{font:13px/1.9 Consolas,"Microsoft YaHei";min-height:28px}#bexp{max-width:220px}#bexamples{margin-top:14px}#book .actions{gap:7px}#btypes{max-width:160px}#bdetail .box{min-width:0}#bquick button{background:transparent;border-color:#334557}#bquick{align-items:center}#book .muted{color:#98afc7}#bdesc{margin:5px 0}#book #btop{margin:16px auto;display:block}#bsignals{margin-bottom:8px}#book .bcard:focus-visible{outline:2px solid var(--mint)}@media(max-width:780px){#book #bwork{grid-template-columns:100%}#bplot{height:300px}#bparams{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:5px}#bparams label{margin:6px 0}#book .hero{padding:14px}}
+</style>
+<div id=book hidden>
+<div id=bhome>
+<div class=hero><div class=row><div><small class=mint>PULSELAB　 /　CIRCUIT LIBRARY</small><h1>你想做什么实验？</h1><p id=bcount></p></div><input type=search aria-label="搜索电路" id=bquery placeholder="搜用途或名称，例如 降压、充电、SPWM"></div>
+<div id=bquick><small>常用场景</small></div></div>
+<div id=bfilters></div>
+<div class=row><div class=actions><select id=btypes aria-label="模型类型"></select><button id=bstar>★ 收藏</button><button id=bclear>清空筛选</button></div><div class=actions><select id=bexp aria-label="历史实验"></select><button id=brestore>打开实验</button></div></div>
+<div class=row style="margin-top:16px"><b id=bresults></b><small>绿色为可运行模型，橙色为静态估算。点击卡片即可使用默认参数。</small></div>
+<div id=blist></div><button id=btop>回到顶部 ↑</button>
+</div>
+<div id=bdetail hidden><div class=row><div class=actions><button id=bback>← 返回电路库</button><span id=btag class=kind></span></div><div class=actions><button id=bpin>冻结参考</button><button id=bunpin hidden>清除参考</button><button id=bkeep>保存实验</button><button class=main id=bcsv>导出 CSV</button></div></div>
+<h1 id=bname></h1><p id=bdesc></p>
+<div id=bwork><aside><div class=row><h3>实验参数</h3><button id=breset>恢复默认</button></div><div id=bparams></div><div id=berror></div><hr><h3>试试看</h3><p id=btry></p><button id=bexample>切换示例</button><hr><small>模型说明</small><p id=bguide></p></aside>
+<div class=box><div id=bschema></div><div id=bmetrics></div><section><div id=bsignals class=actions></div><canvas id=bplot></canvas><div id=bread></div><small id=bfoot></small><div id=bmsg></div></section></div></div>
+<div id=bexamples></div></div>
+<footer>本地计算 · 参数为教学示例。结果未计入全部损耗、热限制和器件额定值，不作为实物接线或选型依据。</footer>
+</div>
+
+
+<style>
+#twin{--accent:#60e6c5}#twin .box{background:#101b28;border:1px solid #283b4f;border-radius:14px;padding:18px;min-width:0}#twin .layout{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:14px;align-items:start}#twin .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 14px}#twin .tile div{font-size:clamp(22px,2vw,30px)}#twin .tile small{display:block}#twin .tile div+small{margin-top:7px}#twin .stack{display:grid;gap:14px;min-width:0}#twin canvas{height:206px;cursor:crosshair}#twin #trend{height:177px}#twin .pill{border-radius:20px;background:#143a38;color:#79f3ce;padding:6px 13px;font-size:12px}#twin h1{font-size:27px;margin:8px 0}#twin .box label{display:flex;justify-content:space-between;align-items:center;margin:12px 0}#twin .box input[type=number]{width:85px}#twin .box select{font-size:13px}#twin .labels{font-size:12px;display:flex;gap:15px;flex-wrap:wrap}#twin .labels span:before{content:'━  '}#twin .readout{color:#a3b9d1;font:13px/1.7 Consolas,"Microsoft YaHei";min-height:22px}#twin .event{padding:8px 0;border-bottom:1px solid #27394a;line-height:1.6;font-size:13px}#twin .event time{color:#89a1bb;font-family:Consolas;margin-right:10px}#twin #signal{color:#ffbf77;line-height:1.65}#twin #message{overflow-wrap:anywhere;font-size:13px;margin:10px 0 0}#twin button{font-size:13px}#twin .actions{gap:7px}#twin #live{font:13px Consolas;color:#c0d4e9}#twin #feed{max-height:164px;overflow:auto}#twin code{overflow-wrap:anywhere;color:#91c9ff}#tabs button:first-child{font-family:inherit}
+@media(max-width:930px){#twin .layout{grid-template-columns:100%}#twin .grid{grid-template-columns:1fr 1fr}#twin .tile{padding:12px}#twin .box{padding:12px}#twin h1{font-size:23px}}
+</style>
+<style>
+#dt{--p:#151e2b;--dim:#94aac2}#dt .dbox{padding:18px 20px;background:var(--p);border-radius:16px;min-width:0}
+#dt .ds{display:grid;gap:14px;min-width:0;align-content:start}#dt .dlayout{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:15px}#dt .dtag{padding:5px 10px;border-radius:20px;background:#123b36;color:#67eacf;font-size:12px}#dt .dtag.warn{background:#422e25;color:#ffc181}
+#dt .dtitle{background:radial-gradient(ellipse at 100% 0,#17405088,transparent 55%),linear-gradient(120deg,#142f39,#141c30 55%,#132534);border-radius:18px;padding:19px 22px;margin:12px 0}
+#dt h1{font-size:24px;margin:0}#dt h3{font-size:15px}#dt small,#dt label{color:var(--dim)}#dt label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
+#dt .drow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#dt input[type=number]{max-width:100px}#dt input[type=range]{padding:0;accent-color:var(--mint)}#dt input[type=checkbox]{width:auto;accent-color:var(--mint)}
+#dt #dmeters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+#dt .display{font:clamp(21px,2vw,32px) Consolas;margin:5px 0;letter-spacing:-1px}#dt .display span{font-size:14px;letter-spacing:0;color:#a5b5cc}
+#dt #dmeters .dbox:first-child{background:linear-gradient(115deg,#143230,#12272c)}
+#dt .muted,#dt .dread{font:13px/1.75 Consolas,"Microsoft YaHei";color:#93abc5}#dt canvas{height:205px;cursor:crosshair}#dt #daux{height:166px}#dt .dread{min-height:23px}
+#dt .dbox p,#dt details p{margin:8px 0 5px;font-size:13px}#dt .sp{margin-top:13px}#dt .dline{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#b0c1d6;margin:10px 0}#dt .dline strong{font:15px Consolas;color:#e6effa;letter-spacing:0}
+#dt .dlink{font-size:13px;color:#ffc383;line-height:1.7;overflow-wrap:anywhere}#dt #dlog{max-height:158px;overflow:auto}#dt #dlog button{background:none;color:#b3c4dc;width:100%;text-align:left;line-height:1.65;padding:6px}#dt #dlog button:hover{background:#203145}#dt #dlog time{color:#5cd8c2;font:13px Consolas;margin-right:14px}
+#dt #dprofileFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(234px,1fr));gap:9px 20px;margin:13px 0}#dt #dtitleName{max-width:240px;text-align:left}
+#dt button,#dt select{font-size:13px;padding:8px 11px}#dt #darchives{width:100%;margin:11px 0}#dt .drow span{font-size:12px}#dt code{overflow-wrap:anywhere;color:#75dbc5}#dt details{margin:12px 0}#deditor[open]{background:#1b2939}#dnote{color:#ffca87;font-size:13px;line-height:2;margin-bottom:6px}#dt summary{font-size:14px}#dt #dcommand{margin:10px 0}#dstationnav{margin:12px 0}
+@media(max-width:1100px){#dt .dlayout{grid-template-columns:minmax(0,1fr) 286px}#dt .dbox{padding:14px}#dt #dmeters{gap:8px}}
+@media(max-width:880px){#dt .dlayout{grid-template-columns:100%}#dt #dmeters{grid-template-columns:1fr 1fr}#dt .display{font-size:21px}#dt .dtitle{padding:14px}}
+</style>
+<style>
+#research{--bg:#151e2b}
+#research .rpanel{background:var(--bg);border-radius:16px;padding:17px;min-width:0}
+#rnav{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
+#rnav button{text-align:left;background:linear-gradient(105deg,#182636,#141e2a);padding:14px;color:#e1ecf8}
+#rnav button:hover{background:#203248}#rnav button.active{background:linear-gradient(110deg,#153f3d,#143338);color:var(--mint);box-shadow:inset 0 0 0 1px #3e8072}
+#rnav b{font:14px Consolas;color:#7299b1;margin-right:9px}#rnav strong{font:600 15px "Microsoft YaHei";letter-spacing:0}#rnav small{display:block;margin:5px 0 0 24px}
+#rgrid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:start}
+#rparams label,#rlink label{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:10px 0;font-size:13px}
+#rparams input,#rlink input{width:94px;cursor:text}#rparams select,#rlink select{max-width:155px}
+#rparams{max-height:52vh;overflow:auto;padding:3px}#research button{font-size:13px}
+#rmetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+#rmetrics .rpanel{padding:14px}#rmetrics .big{font:23px/1.55 Consolas,"Microsoft YaHei";overflow-wrap:anywhere}#rmetrics .big span{font:13px "Segoe UI";color:#9eafc7}
+#rmetrics .rpanel:first-child{color:#60ebc5;background:#143335}
+#rtable{overflow:auto;max-height:285px}#rtable table{width:100%;font:13px/1.8 Consolas,"Microsoft YaHei";text-align:right;border-collapse:collapse}
+#rtable td,#rtable th{padding:6px 9px;border-bottom:1px solid #273747;white-space:nowrap}
+#rtable td:first-child,#rtable th:first-child{text-align:left}#rtable th{background:#1d2b3c;color:#a9bfd7;position:sticky;top:0}
+#rplot{height:300px;background:#0b141e;border-radius:10px;cursor:crosshair}
+#rread{color:#b1cada;min-height:29px;font:13px/2 Consolas,"Microsoft YaHei"}
+#rdesc{margin:6px 0 14px}#research p{font-size:13px;line-height:1.85}
+#rerror,#rstatus{font-size:13px;line-height:1.7;color:#ffbe7a;margin:7px 0}
+#rrun{width:100%;margin:9px 0;padding:12px}#rmain{min-width:0}#rplots{margin-bottom:12px}#rsub{margin-top:12px}#rtop{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}#rlegend{font-size:12px;display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+#research h1{margin:0;font-size:24px}#research button:disabled{cursor:default}
+@media(max-width:1120px){#rmetrics{grid-template-columns:repeat(2,1fr)}#rnav small{margin-left:0}#rnav button{padding:11px}#rnav strong{font-size:14px}#tabs button{padding:8px 7px}}
+@media(max-width:875px){#rgrid{grid-template-columns:100%}#rnav{grid-template-columns:repeat(2,1fr)}#rparams{display:grid;grid-template-columns:repeat(auto-fit,minmax(213px,1fr));gap:0 16px}#rnav small{display:none}#tabs{overflow:auto}#tabs button{white-space:nowrap}}
+</style>
+<style>
+#designer{--panel:#141e2b;--quiet:#9bb1c6}
+#designer .ap{background:var(--panel);padding:17px 19px;border-radius:16px;min-width:0}
+#designer .ah{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+#designer h1{font-size:25px;margin:0}#designer h3{font-size:15px}#designer p{font-size:13px;margin:6px 0 10px;line-height:1.8}
+#designer button,#designer select{padding:9px 12px;font-size:13px}#designer #asteps{display:flex;gap:6px;margin:14px 0 18px;flex-wrap:wrap}
+#asteps span{flex:auto;display:flex;align-items:center;justify-content:center;gap:7px;background:#172330;color:#8fa3b8;padding:10px 6px;border-radius:10px;font-size:13px}
+#asteps span.ok{background:#153531;color:#6fe5c9}#asteps span.wait{color:#ffca79;background:#302a24}
+#asteps i{font:13px Consolas}
+#agrid{display:grid;grid-template-columns:265px minmax(0,1fr);gap:14px;align-items:start}
+#designer #ainput{position:sticky;top:76px;max-height:calc(100vh - 84px);overflow:auto}
+#designer label{display:grid;grid-template-columns:1fr 79px 34px;align-items:center;gap:7px;font-size:13px;margin:9px 0}
+#designer label input{cursor:text;width:100%;padding:7px 5px}#designer label small{font:12px Consolas;color:#a0b2c8}
+#designer #amode,#designer #ago,#designer #apriority{width:100%;margin-top:10px}
+#designer #ago{padding:12px 9px;font-size:15px}
+#designer #astatus{font-size:13px;line-height:1.7;margin:9px 0;color:#ffc278}
+#designer details{padding:9px 0;margin-top:7px;background:transparent;font-size:13px}
+#designer #aout{min-width:0;display:grid;gap:13px}
+#designer .akpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#designer .akpis .ap{padding:14px}
+#designer .akpis strong{display:block;font:25px Consolas;letter-spacing:-.7px;margin:6px 0}
+#designer .akpis strong span{font:13px Consolas;color:#9db3ca}
+#designer .akpis .ap:first-child{background:#153734}
+#designer #awave{height:244px;background:#0b141e;border-radius:11px;margin:12px 0 4px;cursor:crosshair}
+#designer #aread{color:#9bb2cc;font:13px/1.7 Consolas,"Microsoft YaHei"}
+#designer #asummary{background:linear-gradient(110deg,#143032,#142736 65%,#152138)}
+#designer #asummary h3{font-size:18px}#designer #asummary p{color:#bed2e2;margin:5px 0 0}
+#designer #acase{max-width:100%}
+#designer #acompare{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:13px}
+#designer table{font:13px/1.7 Consolas,"Microsoft YaHei";border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}
+#designer td,#designer th{padding:7px 8px;border-bottom:1px solid #273542}
+#designer td:first-child,#designer th:first-child{text-align:left}
+#designer th{background:#172331;color:#a9bdd0;position:sticky;top:0}
+#designer #atable{overflow:auto;max-height:300px;margin-top:9px}
+#designer #atable tbody tr{cursor:pointer}#designer #atable tbody tr:hover,#designer #atable .sel{background:#203b41}
+#designer #amatrix{overflow:auto;margin-top:8px}
+#designer #aadvice p{margin:12px 0;color:#bfd1e3}
+#designer #atwin{font-weight:600}
+#designer #abar{height:4px;width:100%;accent-color:var(--mint)}
+#designer .actions{gap:7px}
+#designer #aold{max-width:180px}
+@media(min-width:901px) and (max-width:1170px){#chrome{gap:7px}#tabs button{padding:9px 7px;font-size:13px}#ver{display:none}#brand{margin-right:5px}#brand span{display:none}}
+@media(max-width:1100px){#designer #acompare{grid-template-columns:100%}#designer .akpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:830px){#agrid{grid-template-columns:100%}#designer #ainput{position:static;max-height:none}#designer #afields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 10px}#designer .ap{padding:13px}#designer #aold{max-width:155px}#designer .akpis strong{font-size:21px}}
+</style>
+<style>
+body:has(#circuitboard:not([hidden])){max-width:none;padding-inline:18px}
+body:has(#circuitboard:not([hidden])) #chrome{margin-inline:-18px;padding-left:20px;margin-bottom:7px}
+#chrome{gap:10px}#brand{margin-right:9px}#tabs button{padding:9px 11px}
+#circuitboard{--bg:#151e2a;--faint:#879db7;--teal:#57e6c2}
+#circuitboard button,#circuitboard select{padding:7px 11px;font-size:13px;border-radius:8px}
+#circuitboard input{padding:7px 6px;font-size:13px;cursor:text}
+#circuitboard .cr{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#circuitboard .cj{justify-content:space-between}
+#circuitboard .cb{background:var(--bg);padding:13px;border-radius:14px;min-width:0}
+#circuitboard #cname{width:178px;max-width:100%;text-align:left;color:var(--teal);font-family:inherit;background:#192434}
+#ctop{margin:10px 0}#ctools{margin-bottom:10px}
+#circuitboard #cgo{padding:9px 20px;font-weight:700}
+#circuitboard .csep{width:1px;height:19px;background:#354458;margin:0 3px}
+#circuitboard button.on{background:#194441;color:#64efd0}
+#circuitboard #cspace{display:grid;grid-template-columns:158px minmax(0,1fr) 222px;gap:10px;align-items:stretch}
+#ccentral{height:clamp(400px,50vh,690px);border-radius:14px;overflow:hidden;position:relative;background:#0d1722;box-shadow:inset 0 0 0 1px #213042}
+#circuitboard #csheet{width:100%;height:100%;display:block;user-select:none;touch-action:none;cursor:crosshair}
+#csheet text{font:14px "Segoe UI","Microsoft YaHei";pointer-events:none}
+#csheet .pin{cursor:crosshair;fill:#102837;stroke:#6ef1d2;stroke-width:2}
+#csheet .pin.done{fill:#70daca}
+#csheet .pin:hover,#csheet .pin.hot{fill:#ffd183;stroke:#ffbf5d;stroke-width:5}
+#csheet .body{cursor:move}
+#csheet .wirehit{stroke:transparent;stroke-width:14;fill:none;cursor:pointer;pointer-events:stroke}
+#csheet .wirehit:hover{stroke:#57e6c236}
+#csheet .pick{fill:#163544;stroke:#53dfc3;stroke-dasharray:5 4;stroke-width:1.3}
+#czoomtools{position:absolute;bottom:10px;right:10px;display:flex;align-items:center;gap:4px;background:#162333ed;padding:4px;border-radius:10px}
+#czoomtools button{padding:5px 9px;background:#233346}
+#czoomtools small{padding:0 5px}
+#circuitboard #cpalette,#circuitboard #cinspect{height:clamp(400px,50vh,690px);overflow:auto;scrollbar-width:thin}
+#cpalette .cat{font-size:12px;letter-spacing:1px;color:var(--faint);margin:8px 0 4px}
+#cpalette .cat:first-child{margin-top:0}
+#circuitboard #cpalette button{width:100%;text-align:left;display:flex;align-items:center;gap:7px;padding:4px;background:transparent;color:#ccdeeb;cursor:grab;min-height:31px}
+#circuitboard #cpalette button:hover,#circuitboard #cpalette button.on{background:#1c3c45;color:#74f2d5}
+#cpalette svg{width:37px;height:23px;flex-shrink:0}
+#cinspect label{display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:4px;margin:10px 0}
+#cinspect label input{width:85px}
+#circuitboard h3{font-size:14px}#circuitboard p{font-size:13px;margin:7px 0;line-height:1.7}
+#circuitboard #cinfo{font-size:13px;line-height:1.75;color:#9ab1ca;padding:8px 3px;min-height:33px}
+#circuitboard #cinfo.bad{color:#ffb574}
+#circuitboard .ctag{font:12px Consolas;color:#87a7c5}
+#circuitboard #cprobes button{display:flex;align-items:center;width:100%;justify-content:space-between;margin-top:6px;font-family:Consolas,"Microsoft YaHei";font-size:12px}
+#circuitboard #cprobes button.on{outline:1px solid #69dab9}
+#cscope{height:214px;cursor:crosshair}#circuitboard #cread{font:13px/1.7 Consolas,"Microsoft YaHei";color:#abc2d7}
+#circuitboard #cempty{color:#95b0c8;padding:20px 0}
+#circuitboard summary{font-size:14px}#circuitboard details{margin-top:10px}
+#circuitboard #cstatus{font-size:12px;color:#92a8bf}
+#circuitboard #cinputfile{display:none}#circuitboard #cnotes{margin:0;color:#9fbbd0}
+@media(max-width:1280px){#tabs button{padding:8px 6px}#brand span,#ver{display:none}#circuitboard #cspace{grid-template-columns:139px minmax(0,1fr) 202px}}
+@media(max-width:990px){#tabs{overflow:auto}#tabs button{white-space:nowrap}#circuitboard #cspace{grid-template-columns:minmax(0,1fr) 203px}#circuitboard #cpalette{grid-column:1/-1;height:auto;display:flex;gap:7px}#cpalette .cat{display:none}#circuitboard #cpalette button{white-space:nowrap;width:auto}}
+@media(max-width:690px){#circuitboard #cspace{grid-template-columns:100%}#circuitboard #cinspect{height:auto}#ccentral{height:350px}#circuitboard #cname{max-width:150px}}
+#circuitboard:fullscreen{background:#0c1017;overflow:auto;padding:16px}#circuitboard #ctemplate{max-width:145px}#circuitboard #ctop>div:first-child{flex:1}#circuitboard #cprops,#circuitboard #cprobes{overflow-wrap:anywhere}</style>
+<div id=plus23 hidden></div><div id=circuitboard hidden>
+<div class="cr cj" id=ctop><div class=cr><h3>电路画布</h3><input id=cname maxlength=52 aria-label="电路名称"><select id=ctemplate aria-label="加载模板"></select><button id=cblank>新建</button><button id=cimport>打开 JSON</button><input type=file id=cinputfile accept=".json"><button id=csave>保存工程</button></div><div class=cr><small id=cstatus></small><button id=ccheck>检查连线</button><button class=main id=cgo>▶　运行仿真</button></div></div>
+<div class="cr cj" id=ctools><div class=cr id=cmodes><button data-tool=pick>↖ 选择</button><button data-tool=wire>⌁ 连线</button><button data-tool=V>V 电压</button><button data-tool=diff>ΔV 压差</button><button data-tool=I>A 电流</button><button data-tool=pan>平移</button></div>
+<div class=cr><button id=cundo title="Ctrl+Z">↶ 撤销</button><button id=credo title="Ctrl+Y">↷ 重做</button><div class=csep></div><button id=crotate>旋转 R</button><button id=ccopy>复制</button><button id=cdel>删除</button><button id=cfull>全屏</button></div></div>
+<style>
+#circuitboard #cspace{grid-template-columns:182px minmax(0,1fr) 235px}
+#circuitboard #cpalette button{font-size:12px}
+#circuitboard #cpalette .cat{font-size:12px;letter-spacing:0;margin:8px 0 4px;color:#72dcca}
+#circuitboard #cpalette .cat:first-child{margin-top:0}
+#circuitboard #cpalette{padding-top:5px}
+#circuitboard #cfind{position:sticky;top:-5px;z-index:3;background:#101a27;color:#d0ffed;text-align:left;padding:9px;margin-bottom:4px}
+#circuitboard #csheet text.qpin{font:bold 11px Consolas;fill:#91afc9}
+#ctech,#atech{max-width:155px}
+#circuitboard #cdevices{margin:8px 0}
+#circuitboard #cdevices label{display:flex;align-items:center;gap:6px;font-size:12px}
+#circuitboard #cdead{width:76px}
+#circuitboard #cprops label{font-size:12px}
+#circuitboard #cprops button{font-size:12px;padding:6px 8px}
+#circuitboard #cprops select{width:100%;margin:6px 0}
+#circuitboard #cstress{margin:12px 0}
+#cstress table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font:13px/1.7 Consolas,"Microsoft YaHei"}
+#cstress td,#cstress th{padding:7px;border-bottom:1px solid #28374a}
+#cstress td:first-child,#cstress th:first-child{text-align:left}
+#cstress tr:hover{background:#213347}
+#cstress tbody tr{cursor:pointer}
+#cstress th{color:#96abc1}
+#circuitboard #cinspect{scrollbar-width:thin}
+@media(max-width:1100px){#circuitboard #cspace{grid-template-columns:155px minmax(0,1fr) 207px}}
+@media(max-width:990px){#circuitboard #cspace{grid-template-columns:minmax(0,1fr) 203px}#circuitboard #cfind{min-width:110px}}
+@media(max-width:690px){#circuitboard #cspace{grid-template-columns:100%}}
+</style>
+<div class="cr cj" id=cdevices><div class=cr><label>新建功率模板<select id=ctech aria-label="模板开关管类型"></select></label><label>全桥死区 ns<input id=cdead type=number min=0 max=1000 step=1 value=60></label><button id=calltech>替换全部功率管</button></div><div class=cr><button id=callgate>统一全桥死区</button><button id=cstats>逐管数据 ↓</button></div></div>
+
+<div id=loss23></div><div id=ckey><span style="--wire:#ff886b">直流正端</span><span style="--wire:#6abaff">负端 / 地</span><span style="--wire:#49f4be">其他连接</span><span style="--wire:#ffda55">驱动</span><div class=flex15></div><button onclick="Pro.open(9)">图纸 / ERC</button><button onclick="Pro.open(20)">闭环联仿</button><button onclick="Pro.open(24)">微磁与场</button><button onclick="Pro.open(24)">电磁与端口</button><button onclick="Pro.open(22)">PCB</button><button onclick="Pro.open(23)">GPU</button><button id=heat23>损耗分布</button><button id=cplan title="按功能区排列元件并自动布线"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2H8V8H2ZM12 2H18V8H12ZM2 12H8V18H2ZM12 12H18V18H12Z"/></svg>自动整理</button><button id=creroute title="保留元件坐标，仅重算走线"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3H16V10H4V17H16"/><circle cx="3" cy="3" r="2"/><circle cx="17" cy="17" r="2"/></svg>仅布线</button><button id=ctext15>标注</button><button id=ccloser>放大所选</button><button id=cfocus>专注看图</button></div><div id=cspace>
+<div class=cb id=cpalette></div>
+<div id=ccentral><svg id=csheet tabindex=0 aria-label="电路图"></svg>
+<div id=czoomtools><button id=cout>−</button><small id=cscale></small><button id=cin>＋</button><button id=cfit>适应画布</button></div></div>
+<div class=cb id=cinspect><h3>仿真设置</h3><label>时长 / μs<input id=cduration type=number min=.01 max=10000000 step=any></label><label>步数<input id=csteps type=number min=100 max=30000 step=1></label><div id=cstepinfo class=ctag></div><hr><div id=cprops></div><hr><div class="cr cj"><h3>探头</h3><small id=cpcount></small></div><div id=cprobes></div></div>
+</div>
+<div id=cinfo role=status></div>
+<div class=cb><div class="cr cj"><div class=cr><h3>示波器</h3><small id=cruninfo></small></div><div class=cr><select id=cportion aria-label="显示区间"><option value=1>全时段</option><option value=.5>后 50%</option><option value=.2>后 20%</option><option value=.05>后 5%</option></select><button id=ccsv>波形 CSV</button><button onclick="Pro.open(0)">SPICE</button><button onclick="Pro.open(1)">高级示波器</button><button id=csvg>电路图 SVG</button></div></div><div id=cempty>放置探头后运行仿真。点击下方通道名称可切换显示。</div><div class=cr id=clegend></div><canvas id=cscope hidden></canvas><div id=cread></div></div>
+<div class=cb id=cstress hidden><div class="cr cj"><h3>逐管测量　<small>点击行定位器件</small></h3><button id=cstcsv>导出器件 CSV</button></div><p class=mint id=clast></p><div id=cstressTable style="overflow:auto"></div>
+<p>统计整个仿真时间窗，包含初始充电。开通比例按栅压超过阈值计，反向比例按续流支路计。电流包含输出电容位移电流，损耗只累计导通与续流项，不含开关能量、栅极驱动和磁性损耗。</p></div>
+<details><summary>功率管模型与引脚</summary>
+<p>N / H / U / B 为 N-MOS、P-MOS、SiC MOS 和 GaN HEMT。端子依次为 D、S、G。Q 为 IGBT，依次为 C、E、G。门极电压按 G 减 S 或 E 计算，P 型按负栅压开通。W 为带串联电阻的浮动驱动器，其两端接栅极与本管参考端。所有数值仅为仿真示例。</p>
+<p>采用阈值开关、导通斜阻和线性输入及输出电容。MOS 使用体二极管，GaN 的反向通道采用固定拐点近似，IGBT 含正向拐点，可关闭反并联支路。所示为通用行为模型，未拟合具体型号的栅电荷、非线性 Coss、米勒平台、尾电流、温度、反向恢复与击穿特性。器件电压电流尖峰需减半步长复核，不能用于确定实物耐压或损耗。</p><p>BN / BP 是 NPN 和 PNP 的分段模型，端子按集电极、发射极、基极排列。SCR / TRI 按门极电压触发，维持电流以下解除锁存；忽略关断恢复。CE 为带线性 ESR 的电容。普通、肖特基和 LED 使用不同参数的分段线性模型。IGBT 符号包含续流管图示，是否启用以属性为准。</p></details>
+
+<details><summary>搭建方法、符号方向与求解说明</summary>
+<p>先从左侧拖入元件，或选中元件后在空白处单击放置。点击一个端子，再点击另一个端子接线；中途点击空白处添加拐点。连线模式下点已有导线可分支。交叉不自动连接。平移可用鼠标中键，滚轮缩放，Esc 取消，Delete 删除，R 旋转。未连线引脚为空心。</p>
+<p>电压探头点端子或线段，默认相对参考地。压差先点正端再点负端。电流探头点元件主体，方向为第 1 脚流向第 2 脚，默认由左向右，顺时针旋转 90° 后由上向下。变压器取原边。初始电压按 1 脚减 2 脚。所有地为同一零电位。变压器与压控开关上方为同名端或控制正端，压控开关左侧是主通道，右侧为高阻控制输入。</p>
+<p>按实际网络进行改进节点分析。L、C 用后向欧拉离散，PWM 在边沿处拆分步长，二极管为分段线性，开关关断电阻 1 GΩ。误差与步长有关，请加倍步数复核。波形从第一个积分点开始，时间窗内未必已达稳态。计算量较大时请缩短时长。功率管使用常值电容，不含磁饱和、反向恢复或热模型。</p>
+<p>从自动设计导入的是可独立编辑的副本。默认采用分立器件：DAB 为八只管，LLC 和 CLLC 采用四管全桥加整流桥，正激采用两管复位。可切换为旧版简化模型。桥压、频率、占空比可以独立修改，改变输入后请检查初值和桥压。画布不自动回写设计或硬件。工程 JSON 可跨设备保存，浏览器和桌面各自保留最近草稿。</p>
+</details></div>
+
+<main id=pilot hidden>
+<section class=phero><div class=psig>◈　PULSELAB　 /　设计助手</div>
+<h1>想设计什么电源？</h1>
+<p>写下输入、输出和功率或电流。我会检查要求、选拓扑，再用开关管电路复核。</p>
+<svg viewBox="0 0 330 120" aria-hidden="true"><defs><pattern id=pg width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#386280"/></pattern></defs><path fill="url(#pg)" d="M0 0H330V120H0Z"/><g stroke-width="3.5" fill="none" stroke-linejoin="round"><path stroke="#53f5cd" d="M0 89H28V29H82V89H136V29H190V89H244V29H298V89H330"/><path stroke="#ffbf70" d="M0 62L28 77L82 44L136 77L190 44L244 77L298 44L330 63"/></g><circle cx="190" cy="44" r="6" fill="#ffd694"/></svg></section>
+<div id=qbar><button id=qchat>对话设计</button><button id=qfast>快速检查</button><span id=qtag>Qwen3.5 · 本地推理</span><button id=qnew>新对话</button></div>
+<div id=qpanel><div id=qfeed aria-live=polite></div>
+<div id=qentry><textarea id=qtext maxlength=1000 aria-label="发送给本机 Qwen3.5" placeholder="告诉我想做什么电源，也可以接着说「改成 8 A，再看看偏差」"></textarea>
+<details id=dynOptions><summary>动态与热参数　·　连续扫压 / 加减载 / 结温估算</summary>
+<p>默认按设计中的开关类型匹配参考料号。选择自定义可以填写实物参数，需与设计的器件类型一致。所有功率管使用同一型号。散热与温度系数为可修改假设。</p>
+<div id=dynInputs></div><select id=dynType aria-label="功率管参数"><option value="">自动 · IRF540N / IKW40N120H3 / C3M0065090D / GS66508T</option><option value=N>MOSFET · 从 IRF540N 编辑</option><option value=Q>IGBT · 从 IKW40N120H3 编辑</option><option value=U>SiC · 从 C3M0065090D 编辑</option><option value=B>GaN · 从 GS66508T 编辑</option></select>
+<div id=dynProps hidden></div>
+<p>开关能量大于零时按参考电压和电流缩放，否则按开关时间和 Coss 估算。热模型只覆盖有源功率管，共用散热器。请按实际装配修改热阻和时间常数。扫压和负载比例沿用设计要求。</p></details>
+<div id=qcontrols><label><input type=checkbox id=qfull checked> 全工况比选</label><label>允许偏差 <select id=qaccuracy><option>1</option><option>2</option><option>3</option><option selected>5</option><option>10</option></select> %</label><button id=qrun>直接比选</button></div><div id=qfoot><label><input id=qauto type=checkbox checked> 额定点自动调参</label><span id=qstate>Enter 发送 · Shift + Enter 换行</span><button id=qsend>发送 ↑</button></div></div>
+<div id=qexamples></div>
+<p>仅在本机处理对话。自动调整只作用于仿真副本，点击载入才会切换画布。</p></div>
+<section class=pbox><textarea id=ptext maxlength=650 aria-label="设计需求" placeholder="例如，帮我设计一个 24 V 转 12 V 的降压电源，输出 5 A，用 MOSFET"></textarea>
+<div class=pbar><span>本机计算　·　可按 Win + H 语音输入</span><button id=pclear>清空</button><button id=pgo>设计并检查　→</button></div></section>
+<div id=pex><b>试一试</b></div>
+<section id=pout aria-live=polite></section>
+</main><div id=designer hidden>
+<div class=ah><h1>自动设计 <small>　/　电源方案对比</small></h1><div class=actions><select id=aold aria-label="已存设计"></select><button id=aopen>重跑方案</button><button id=asave>保存设计</button><button id=areport>设计报告</button><button id=ajson>完整 JSON</button></div></div>
+<div id=asteps></div>
+<div id=agrid>
+<div class=ap id=ainput><div class=ah><h3>设计要求</h3><button id=adefault>重置</button></div>
+<select id=amode aria-label="选择电源拓扑"></select>
+<div id=afields></div><select id=apriority aria-label="优化目标"><option>均衡设计</option><option>优先降低电流</option><option>优先减小磁件指标</option><option>优先降低开关频率</option></select>
+<details><summary>频率与约束</summary><div id=amore></div></details>
+<button style="width:100%" onclick="Pro.open(4)">跨拓扑比选</button><button id=asweep type=button>全工况自动优化</button><button id=ago class=main>一键设计与验证</button><progress id=abar max=100 value=0 hidden></progress><div id=astatus role=status></div>
+<small id=anotes></small></div>
+<div id=aout hidden>
+<div class=ap id=asummary><div class=ah><h3 id=averdict></h3><div class=actions><select id=atech aria-label="自动设计功率管类型"></select><button id=aedit class=main>在画布中编辑</button><button id=abench>仿真台复核</button><button class=main id=atwin>送入数字孪生 →</button></div></div><p id=ainfo></p></div>
+<div id=akpis class=akpis></div>
+<div class=ap>
+<div class=ah><h3 id=awtitle>电流波形对比</h3><div class=actions><select id=acase aria-label="选择工况"></select><button id=awcsv>波形 CSV</button></div></div>
+<div class=ah style="margin-top:12px"><div class=actions><span class=gold>┄ 初选</span><b>━ 搜索结果</b></div><small>横轴为实际时间，分别展示一个稳态周期</small></div>
+<canvas id=awave></canvas><div id=aread></div><div id=acondition></div>
+</div>
+<div id=acompare><div class=ap><h3>方案与最差工况</h3><div id=amatrix></div></div><div class=ap><h3>设计建议</h3><div id=aadvice></div></div></div>
+<div class=ap><div class=ah><h3>工况矩阵 <small>　点击任意行切换波形</small></h3><div class=actions><button id=afail>仅看未通过</button><button id=acsv>对比 CSV</button></div></div><div id=atable></div></div>
+<div class=ap><h3>计算方法与适用范围</h3><p id=amethod></p><p>计算结果为初步设计，不含器件选型、绝缘设计、磁饱和、完整热约束和控制环稳定性校验。接入设备时只读监测，不向功率级发送设计参数。</p></div>
+</div></div></div>
+
+<div id=research hidden>
+<div id=rtop><h1>研究台 <small>　/　离线实验</small></h1><div class=actions><button id=rattach hidden>叠加到孪生页</button><button id=rdata>导出 CSV</button><button id=rjson>保存结果 JSON</button><button id=rpass>送至 DAB 仿真台</button></div></div>
+<div id=rnav></div>
+<div id=rgrid>
+<div class=rpanel><div class=row><h3>实验参数</h3><button id=rreset>恢复默认</button></div><div id=rparams></div>
+<div id=rerror role=status></div>
+<button class=main id=rrun>运行实验</button><button id=rpull>从 DAB 仿真台读取</button>
+<div id=rlink hidden><hr><h3>桌面在环接口</h3><label>控制来源<select id=rport><option value=internal>内部控制器</option><option value=local>本机 TCP 控制器</option></select></label><button id=rrefresh>刷新串口</button><label>墙钟周期 ms<input id=rms type=number min=5 max=100 value=10></label><label>运行拍数<input id=rn type=number min=50 max=2000 value=500></label>
+<div class=actions><button id=rbegin class=main>开始联调</button><button id=rstop>停止</button></div><div id=rstatus></div>
+<p>串口仅用于隔离的仿真控制器，收发模拟状态与计算占空比。不会连接功率级。联调使用固定采样模型，延迟与丢包来自实际通信，离线注入设置不生效。</p></div>
+</div>
+<div id=rmain><div id=rmetrics></div>
+<div class=rpanel><div id=rplots class=actions></div><div id=rlegend></div><canvas id=rplot></canvas><div id=rread></div><p id=rdesc></p><div id=rtable></div></div>
+<div id=rsub class=rpanel><h3>实验范围</h3><p id=rlimit></p><details><summary>模型参考资料</summary><p><a href="https://www.nichicon.co.jp/english/wp-content/uploads/CAT.8101.pdf">Nichicon · 铝电解电容应用指南</a>　<a href="https://www.ams-publications.ee.ethz.ch/uploads/tx_ethpublications/28_Charged_based_ZVS_ECCEUSA2013_Everts_03.pdf">Everts 等 · DAB 电荷换流分析</a>　<a href="https://www.mdpi.com/2072-666X/13/3/418">磁芯损耗模型综述</a></p></details></div></div></div>
+<footer>固定随机种子，实验只在本机运行。AI、故障分类、寿命与软开关结果均需独立实测验证，不直接用于设备保护或控制。</footer></div>
+<div id=dstationnav class=row hidden><div class=actions><button id=dmain class=active>孪生工作台</button><button id=dold>DAB 专项辨识</button></div><small>单向遥测　 /　 设备控制已隔离</small></div>
+<div id=dt hidden>
+<div class=dtitle>
+<div class=row><div class=drow><h1>数字孪生</h1><select id=dmodel aria-label="选择拓扑"></select><span class=dtag id=dsource></span></div>
+<div class=drow><button id=ddemo>模拟设备</button><button id=dimport>导入记录</button><input type=file id=dfile accept=".csv,.json" hidden><button id=dio>连接设备</button><button id=dconfig>设备档案</button></div></div>
+<div class="row sp"><div class=drow><b id=didentity></b><span id=dtime class=muted></span></div><div class=drow><button class=main id=dpause>暂停</button><button id=drestart>重播</button><select id=dspeed aria-label="速度"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="4">4×</option><option value="10">10×</option></select><button id=dsave>保存快照</button><button id=dexport>导出 CSV</button><button id=dreport>实验报告</button></div></div></div>
+<div id=dnote role=status></div>
+<details id=deditor hidden><summary>设备档案与标定　·　修改后另起一次模拟</summary>
+<div class="drow sp"><input id=dtitleName type=text maxlength=36 aria-label="设备名称"><button id=dapply class=main>保存并应用</button><button id=ddefaults>填入默认值</button><button id=dsame>从仿真实验台读取</button></div>
+<div id=dprofileFields></div><p>每种拓扑保留一份当前档案。功率标定只作用于输出采样，校正值 = 原始值 × 比例 + 偏置。档案不会写入硬件。切换前可保存快照。</p></details>
+<details id=dports hidden><summary>只读数据接口　·　接收逐行 CSV</summary>
+<div class="drow sp"><select id=dportlist aria-label="串口"></select><button id=drescan>刷新串口</button><select id=dbaud aria-label="波特率"><option>115200</option><option>230400</option><option>460800</option><option>9600</option></select><button id=dserial>连接串口</button><button id=ddisconnect>断开</button></div>
+<div class="drow sp"><input id=durl style="max-width:310px;text-align:left" value="ws://127.0.0.1:8765" aria-label="本机 WebSocket"><button id=dsocket>连接本机数据流</button><button id=dtemplate>下载数据样例</button></div>
+<p>串口 8N1，英文逗号，换行分帧。WebSocket 仅连本机，每条文本消息可包含多行完整记录。设备需自行连续发送，无下发命令。断开或离开页面即停止接收。</p><code id=dformat></code>
+<p>t_s 为单调递增秒数，f_kHz 为开关频率，n 为原副边匝比。功率以原边流入、副边流出为正，电流为原边支路 RMS。DAB 可用旧九列；其他拓扑需给定独立负载电阻，PWM 占空比用 0～1，闲置字段填 0，非隔离匝比填 1。温度可留空。请使用同一时间窗的稳态平均值。</p></details>
+<div hidden id=designTrack class=dbox style="margin-bottom:12px"><div class=row><b id=designStatus></b><button onclick="choose(7)">返回自动设计</button></div><p id=designHealth></p></div><div id=dmeters></div>
+<div class=dlayout><div class=ds>
+<div class=dbox><div class=row><h3>输出功率 <small>　W</small></h3><div class=drow><span id=dobs>━ 模拟采样</span><span class=mint>━ 在线预测</span><span class=gold>┄ 固定模型</span><select id=dspan aria-label="图表范围"><option value=300>近 300 帧</option><option value=100>近 100 帧</option><option value=50000>全部</option></select></div></div>
+<canvas id=dpower></canvas><div id=dpread class=dread></div><div id=dseekbox><input id=dseek type=range value=0 min=0 max=100 aria-label="回放进度"><div class=row><small id=dseektext></small><button id=dend>跳至末帧</button></div></div></div>
+<div class=dbox><div class=row><select id=dtrace aria-label="观察变量"><option>参数跟踪</option><option>等效损耗电阻 · mΩ</option><option>温度趋势 · °C</option><option>功率残差 · W</option><option>电流有效值 · A</option><option>输入与输出功率 · W</option><option>累计输出能量 · Wh</option><option>输出电压 · V</option><option>神经补偿 · W</option></select><div id=dlegend class=drow></div></div>
+<canvas id=daux></canvas><div class=dread id=daread></div></div>
+<div class=dbox><div class=row><h3>事件记录 <small>　点击定位</small></h3><button id=devents>导出事件</button></div><div id=dlog></div></div>
+</div><div class=ds>
+<div class=dbox id=dinject><div class=row><h3>模拟设备</h3><button id=dtrial>跑完 30 秒</button></div>
+<label class=sp><span id=dcontrol></span><b id=dval></b></label><input id=dcommand type=range aria-label="模拟控制量">
+<div class=drow><button id=ddrift></button><button id=dloss>电阻翻倍</button><button id=dspike>注入尖峰</button><button id=dreset>恢复</button></div><p id=dplan></p></div>
+<div class=dbox><div class=row><h3>校准与偏差</h3><label>在线更新 <input type=checkbox checked id=dlearn></label></div><div id=dstate class="dlink sp"></div><div id=dscore></div><div id=dcalc class=drow><button id=dtransfer>在仿真台复查</button></div><button id=dvalidate class=sp>前 70% 校准，后 30% 验证</button><p id=dheld></p></div>
+<div class=dbox><div class=row><h3>数据质量</h3><span id=dhealth class=dtag></span></div><div id=dquality></div></div>
+<div class=dbox><h3>历史快照</h3><select id=darchives aria-label="本地快照"></select><div class=drow><button id=dload>回放</button><button id=dbundle>导出 JSON</button><button id=ddelete>删除</button></div><p>快照包含当前档案和已采集帧。重播可重新辨识，原始记录不变。</p></div>
+</div></div>
+<details><summary>模型边界与验证方法</summary>
+<p>DAB 使用单移相模型。模拟端对含电阻的分段 RL 方程求周期解，在线端用两侧平均功率辨识等效电感。其余 7 种拓扑估计功率倍率，不能由此唯一确定电感或电容。Buck、Boost、反相 Buck-Boost、Flyback、Forward 使用理想连续导通增益配合独立负载估算功率，模拟端另计串联损耗。LLC、CLLC 模拟端用正向开关模型，预测端用基波近似。负载与匝比须独立给定。</p>
+<p>每帧先用历史参数预测，再按标量递推最小二乘更新。损耗等效电阻由 Pin − Pout ≈ I²R 拟合，包含其他损耗和仪器偏差。电流曲线为更新后模型估计。温度用一阶热阻热容模型和上帧损耗估计，初值为环境温度，数据中断时保持。测温缺失时不会生成实测曲线。电能采用有符号梯形积分，跳过异常及丢帧区间。</p>
+<p>功率偏差超过 max(2 W, 65% 预测绝对值) 或明显负损耗时跳过更新。弱激励或超出 CCM 时暂停主参数更新。RMSE 包含异常点。验证按时间切分，验证段停止全部参数更新。事件提示只用于筛查，不代表器件失效结论。示例阈值非设备额定值，非实时保护系统。</p>
+</details><footer>本地运行　/　无实物时为算法原型　/　只读监测，不向电路发送控制量　/　接入前需校对采样、单位、时钟和量程</footer></div>
+
+<div id=twin hidden>
+<div class=row><div><small class=mint>DUAL ACTIVE BRIDGE　 /　SPS</small><h1>DAB 数字孪生原型</h1><div class=row><span class=pill id=origin></span><span id=live></span></div></div>
+<div class=actions><button id=play class=main>暂停</button><button id=again>重新开始</button><button id=demo>模拟设备</button><button id=import>回放 CSV</button><input type=file id=upload accept=".csv" hidden><button id=out>导出记录</button></div></div>
+<div class=grid id=kpi></div>
+<div class=layout><div class=stack>
+<div class=box><div class=row><h3>副边功率 <small>　W</small></h3><div class=labels><span style="color:#f3f7fd" id=obs>模拟采样</span><span class=mint>在线预测</span><span class=gold>固定参数</span></div></div>
+<canvas id=power></canvas><div class=readout id=pread></div></div>
+<div class=box><div class=row><select id=traceMode aria-label="趋势变量"><option>等效电感 · μH</option><option>损耗等效电阻 · mΩ</option><option>预测残差 · W</option><option>电感电流有效值 · A</option></select><div class=labels id=legendT></div></div>
+<canvas id=trend></canvas><div class=readout id=tread></div></div>
+<div class=box><div class=row><h3>事件记录</h3><small>按数据时间排序 · 最近 40 条</small></div><div id=feed></div></div>
+</div><div class=stack>
+<div class=box id=simOps><div class=row><h3>模拟设备</h3><small>10 帧 / 秒</small></div>
+<label>移相角 <b id=angle></b></label><input type=range min=-65 max=65 value=30 id=phase aria-label="模拟移相角">
+<div class=actions><button id=shift>电感 +15%</button><button id=heat>电阻翻倍</button><button id=spike>功率尖峰</button></div>
+<p id=scenario></p><button id=normal>恢复标称值</button></div>
+<div class=box><div class=row><h3>在线辨识</h3><span id=condition class=pill></span></div>
+<label>遗忘因子 λ <select id=lambda><option>0.85</option><option selected>0.94</option><option>0.98</option></select></label>
+<label>更新参数 <input id=adapt style="width:auto;accent-color:#57e5c0" type=checkbox checked></label>
+<div id=signal></div><hr><div id=score></div></div>
+<div class=box><h3>外部数据 · 只读</h3><p>CSV 或串口逐行输入。连接前请确认下方数据格式，切换来源会清空当前记录。</p>
+<div class=actions><select id=baud aria-label="波特率"><option>115200</option><option>230400</option><option>460800</option><option>9600</option></select><button id=connect>选择串口</button></div>
+<p id=message role=status></p><button id=sample>下载示例 CSV</button></div>
+</div></div>
+<details><summary>数据接口、回放与串口约定</summary>
+<p>CSV 第一行使用以下列名，串口可省略表头。每行一个周期平均工况，UTF-8、英文逗号分隔、换行结束。使用同一时间窗同步采集，端口采用 8N1。浏览器需支持 Web Serial，设备由你手动选择。页面只读遥测，不发送控制命令。切走页面标签会关闭串口。</p>
+<code>t_s,vin_V,vout_V,n,f_kHz,phi_deg,pin_W,pout_W,irms_A</code>
+<p>时间戳为递增秒数；n = Np/Ns；原边领先为正角，范围 ±90°。Pin 正向流入原边，Pout 正向流出副边，反送时两者通常均为负。Irms 为原边串联支路电流有效值。电压、匝比、频率必须为正。CSV 最多 50000 帧，按原时标回放，页面保留最近 50000 帧，导出文件前九列可直接回放。实验设定为标称 45 μH、80 mΩ。外部数据不提供真值，载入合成示例不代表连接实物。</p></details>
+<details><summary>预测、辨识与误差判据</summary>
+<p>模拟设备以 400 V / 96 V、匝比 4、100 kHz 为基准。每帧对 L di/dt + Ri = v₁ − nv₂ 分段求周期稳态，积分两桥功率和电流平方，再加入可复现的测量噪声。首轮在 6 秒增加电感、15 秒增加电阻、24 秒恢复，手动调整会取消后续自动事件。模拟时间按帧推进，非硬实时。</p>
+<p>令 d = φ/180°，A = Vin·nVo·1000d(1−|d|)/(2f[kHz])。在线模型采用两条带遗忘因子的标量递推最小二乘回归，(Pin+Pout)/2 ≈ A/L[μH]，Pin−Pout ≈ Irms²R[Ω]。每帧先用上一帧参数、当前电压与相角计算理想分段电流，再估计 Pout = A/L − R·Irms,model²/2。固定基线采用同一公式和标称参数。图中参数为更新后估计。RMSE 取最近 100 帧，包含异常点。</p>
+<p>当 |预测残差| 超过 max(100 W, 0.65|预测值|)，跳过该帧。电感回归要求标称功率绝对值 ≥ 100 W，电阻回归要求电流 ≥ 3 A。估计限制在 10～150 μH、0～1000 mΩ。偏离标称电感 8% 或电阻 40% 提醒复核。直流功率差包含仪器偏置及其他损耗，不能唯一定位物理故障。稳态模型不适用于启动、快速暂态或其他调制方式。</p></details>
+<footer>研究原型　/　无硬件标定　/　仅监测与参数估计　/　不用于保护、寿命预测或闭环控制</footer></div>
+<div id=lab><style>
+body{max-width:1800px;padding:0 2.4% 25px;--mint:#56e2cb}header{padding:13px 0}header strong{font-size:17px}nav{margin:14px 0}nav button{padding:9px 19px}button,select{font-size:13px}#intro{margin-bottom:10px}#intro h1{font-size:22px}#intro p{font-size:13px}#circuit{max-width:290px}#cards .tile{padding:10px 14px}#cards .tile div{font-size:24px}#deck{padding:14px;background:#0e1926}#scope{background:#09121d;height:305px;border-radius:7px;touch-action:none;cursor:crosshair}#legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 8px}#legend button{padding:6px 9px;font-size:12px}#legend button.in{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 45%,transparent);background:#112433}#legend button:not(.in){color:#8ea1b7;background:transparent}#trace{padding-top:7px;font-size:12px}#meter{font:13px/1.8 Consolas,"Microsoft YaHei";color:#acbfd5}#refinfo,#notice{color:#ffbb76;font-size:12px}#zoom{width:115px;padding:0;accent-color:#56e2cb}#bench{padding:12px 15px;margin-bottom:14px}#bench input{width:175px;text-align:left;padding:7px;font:13px "Microsoft YaHei"}#shelf{max-width:245px}#deck .actions{gap:6px}#deck .actions button{padding:6px 10px}#tools button{padding:7px 10px}#deck:fullscreen{display:flex;flex-direction:column}#deck:fullscreen #scope{height:0;flex:1}#bench .row{gap:7px}#notice:empty{display:none}#deck h3{font-size:16px}#bench button{padding:7px 10px}#bench .actions{gap:7px}#sweep{cursor:pointer}
+@media(max-width:700px){#scope{height:340px}#shelf{max-width:195px}#bench input{width:140px}}
+</style>
+<section id=bench><div class=row><div class=actions><b>实验台</b><input id=label maxlength=45 placeholder="输入实验名（可选）" aria-label="实验名"><button class=main id=store>保存实验</button><select id=shelf aria-label="已存实验"></select><button id=open>打开</button><button id=drop>移除</button></div><div class=actions><button id=hold>冻结当前波形</button><button id=release hidden>清除参考</button></div></div><div id=notice role=status></div></section>
+
+<div class=row id=intro><div><h1 id=title></h1><p id=sub></p></div><div id=circuit></div></div>
+<main><aside><div class=row><h3>电路参数</h3><button onclick="reset()">恢复默认</button></div><div id=fields></div><hr><div class=row><b id=axis></b><small id=bounds></small></div><input type=range id=slider><div class=row id=precision><label>每周期开关步数</label><select id=steps><option>256</option><option selected>512</option><option>1024</option></select></div><p id=warn></p><small id=note></small><hr><div id=extra></div></aside>
+<div id=panel><div id=cards></div>
+<section id=deck><div class=row><h3>示波器　<small id=period></small></h3><div class=actions><select hidden id=channel></select><button id=mark class=active>游标 A</button><button id=unmark>复位</button><select id=mag aria-label="放大倍数"><option value=1>×1</option><option value=2>×2</option><option value=4>×4</option><option value=8>×8</option><option value=16>×16</option></select><input aria-label="时窗位置" id=zoom type=range min=0 max=1000 value=0><button id=full>全屏</button></div></div><div id=legend></div><div id=refinfo></div><canvas id=scope></canvas><div id=trace></div><div id=meter></div><small>单击波形依次放置 A、B 游标，滚轮缩放。各通道独立纵轴，统计值取完整记录。</small></section>
+<div id=below><section><div class=row><h3 id=scanTitle></h3><small id=progress></small></div><canvas id=sweep></canvas><div id=hint></div></section><section><div class=row><h3>数值核验</h3><b id=status></b></div><div id=audit></div></section></div>
+</div></main>
+<details id=models><summary>模型方程、单位与适用边界</summary><div id=math></div></details>
+<details><summary>复核方法与参考资料</summary>
+<p>DAB 对比解析功率与分段积分。谐振拓扑以二阶显式中点法积分，电流换向时线性估计过零时刻并分步。将步长减半后重新求解，比较平均输出电压。每周期末检查 i₁、i₂′、vC₁、vC₂′、vo 的归一化变化最大值，基准分别为 Vin/√(L₁/C₁)、同前、Vin、Vin、Vin/n。连续 6 周期低于 10⁻⁶ 才判定周期收敛，最多 1800 周期。统计随后两个周期。数值检查通过还需两档步长均收敛，电压相对变化和主步长功率残差均低于 0.5%。这是数值筛查，不代表硬件精度。</p>
+<p>参考 <a href="https://imperix.com/doc/implementation/input-series-output-parallel-dab">Imperix · SPS 功率公式</a>　<a href="https://www.infineon.com/assets/row/public/documents/24/42/infineon-applicationnote-evaluationboard-eval-600w-12v-llc-p7-applicationnotes-en.pdf#page=8">Infineon · LLC 基波等效</a>　<a href="https://etheses.whiterose.ac.uk/id/eprint/17528/1/Chaohui%20Liu_Thesis_Final_2017-05-30.pdf#page=65">Liu · CLLC 等效网络</a>。参数为演示工况，未使用厂商器件模型。</p></details>
+<footer>本地离线计算　/　理想开关与变压器　/　未建模死区、结电容、磁饱和与热效应。不能据此确认 ZVS、实际效率或器件安全裕量。</footer></div>
+<style>
+html{color-scheme:dark;background:#0c1017;scrollbar-color:#283342 transparent;scrollbar-width:thin;scroll-padding-top:76px}
+body{max-width:1730px;padding:0 clamp(18px,3.6vw,70px) 36px;background:#0c1017;--mint:#53e9c7;--line:#27303b;color:#ecf2fa;font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:#303b48;border-radius:12px}
+#chrome{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:18px;height:68px;background:#0c1017f7;backdrop-filter:blur(18px);user-select:none;margin:0 calc(-1 * clamp(18px,3.6vw,70px)) 18px;padding:0 12px 0 clamp(18px,3.6vw,70px)}
+#brand,#controls42{display:flex;align-items:center}#brand{gap:8px;margin-right:clamp(4px,2.4vw,40px);white-space:nowrap}
+#brand strong{font:650 20px "Segoe UI",sans-serif;letter-spacing:-.55px}#brand span{font-weight:400;color:#91a3b8}
+#tabs{display:flex;flex-wrap:nowrap;gap:6px;margin:0}
+#tabs button{background:transparent;color:#97a6bc;font:550 14px "Segoe UI","Microsoft YaHei UI",sans-serif;border:none;padding:10px 15px;border-radius:10px}
+#tabs button:hover{background:#1a2432;color:white}#tabs button.active{color:var(--mint);background:#13302e}
+#stretch{flex:1;align-self:stretch}#ver{color:#697d94;font:13px Consolas;margin-right:10px}
+#controls42{display:none}.desktop #controls42{display:flex}
+#controls42 button{display:grid;place-items:center;background:transparent;color:#bdc7d4;width:43px;height:36px;padding:0;border:0;border-radius:8px}
+#controls42 svg{height:16px;width:16px;stroke:currentColor;fill:none;stroke-width:1.2}
+#controls42 button:hover{color:white;background:#2a3543}#controls42 #wClose:hover{background:#d93a50}
+header{display:contents}header strong{display:none}#tools{justify-content:flex-end;margin:0 0 14px}
+body button,body select,body input,body details,body aside,body section,body .tile,#twin .box{border:0;border-radius:11px}
+body button,body select{background:#1b2532;color:#c1cedd;padding:9px 14px;transition:background .16s,color .16s}
+body button:hover,body select:hover{background:#263343;color:#fff}body button.active{background:#163733;color:#55eac9}body button.main{background:#57e7c5;color:#092523}button.main:hover{background:#83f8d9}
+body button:focus-visible,body input:focus-visible,body select:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+body input:not([type=range]){background:#0b121c;padding:8px;color:#ecf6ff;border-radius:8px}body input:invalid{outline:1px solid #eb926a}
+body section,body aside,body details,body .tile,#twin .box,#deck{background:#151d28;border-radius:16px}
+#book .hero{position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:22px;background:radial-gradient(ellipse 38% 130% at 86% 75%,#0c47497d,transparent),linear-gradient(115deg,#192c3d 0%,#152038 48%,#0b202b 100%);padding:25px clamp(22px,3vw,46px) 23px}
+#art42{position:absolute;inset:0 0 0 auto;height:100%;width:59%;z-index:-1}
+#book .hero>.row{display:block}
+#book .hero .mint{display:none}#book .hero h1{display:inline-block;margin:0;font-weight:600;font-size:29px;letter-spacing:1px}
+#bcount{display:inline-block;vertical-align:4px;margin-left:18px!important;color:#a0b4c9;font-size:13px;white-space:pre}
+#finder42{position:relative;width:min(500px,60%);margin:16px 0 14px}
+#finder42 svg,#finder42 kbd{position:absolute;color:#96aabe;top:50%;transform:translateY(-50%);pointer-events:none}
+#finder42 svg{left:16px}#finder42 kbd{right:12px;background:#ffffff12;padding:3px 8px;border-radius:6px}
+#book #bquery{background:#091420d9;border:none;width:100%;padding:14px 46px;box-shadow:0 8px 20px #0001;border-radius:12px;font-size:14px}
+#bquery::placeholder{color:#8598ae}#book #bquick{gap:8px 20px;margin:0;max-width:63%}
+#book #bquick button{border:0;color:#a9c0d6;padding:2px 0;font-size:13px;background:transparent}
+#book #bquick button:hover{color:#5bf6d4}
+#book #bfilters{gap:4px 12px;margin:21px 0 11px}
+#book #bfilters button{position:relative;padding:10px 9px 13px;font-size:14px;background:transparent;color:#97a9bf}
+#book #bfilters button:hover{color:white}#book #bfilters button.active{color:var(--mint);font-weight:600}
+#book #bfilters button.active:after{content:"";position:absolute;bottom:0;left:10px;right:10px;height:3px;border-radius:3px;background:var(--mint)}
+#book .filterline{padding:7px 0 4px}#book .filterline button,#book .filterline select{font-size:13px;padding:8px 12px}
+#book #bclear{color:#9caec2;background:none}#book .resultsline{margin:14px 0!important}#bresults{font-weight:500;color:#acbdd2}
+#book #blist{gap:15px;grid-template-columns:repeat(auto-fill,minmax(266px,1fr));margin:0}
+#book .bcard{position:relative;border:none;border-radius:17px;padding:17px 20px 18px;min-height:174px;background:linear-gradient(130deg,#182230,#141d28);transition:transform .17s,background .17s,box-shadow .17s}
+#book .bcard:hover{background:linear-gradient(130deg,#203645,#192834);transform:translateY(-3px);box-shadow:0 12px 28px #0003}
+#book .bcard h3{font-size:18px;font-weight:600;letter-spacing:.15px;margin:13px 0 3px}
+#book .bcard p{color:#9bacbf;margin:0 0 17px;flex:1;font-size:13px}
+#book .bcard .fav{color:#8194ab;font:22px "Segoe UI Symbol";padding:0 2px;background:transparent}
+#book .bcard .fav.picked,#book .bcard .fav:hover{color:#ffcb73}
+#book .bcard .kind{padding:0;background:none;color:#5bdbc6;font-size:12px}
+#book .bcard .kind:before{content:"";display:inline-block;width:6px;height:6px;border-radius:8px;background:currentColor;vertical-align:2px;margin-right:8px}
+#book .bcard .est{color:#f3b679}
+#book .bcard .row:last-child small:not(.mint){color:#8295ad}
+#book .bcard .mini{width:95px;opacity:.9}
+#book .bcard .row:last-child small.mint{color:#87b6ff}
+#book #bwork{gap:18px}#book #bdetail h1{margin:22px 0 6px}#bplot{border-radius:11px}#bmetrics .tile{padding:17px}
+@media(max-width:1120px){#chrome{gap:8px}#tabs button{padding:9px 10px}#brand{margin-right:7px}#ver{display:none}#book #bfilters{column-gap:5px}#book #bfilters button{font-size:13px}#book #bquick{max-width:75%}#art42{width:50%}}
+@media(max-width:910px){#brand span{display:none}#tabs button{padding:9px 7px;font-size:13px}#controls42 button{width:35px}#book #bquick{max-width:100%}#book #blist{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}}
+@media(max-width:760px){#chrome{height:auto;flex-wrap:wrap;padding:9px 14px;gap:6px;margin-bottom:8px}#tabs{order:3;width:100%;overflow:auto;gap:2px}#tabs button{white-space:nowrap;flex:auto;padding:8px 5px;font-size:12px}#brand span{display:inline}#book .hero{padding:19px}#art42{opacity:.35}#finder42{width:100%}#book .hero h1{font-size:23px}#bcount{font-size:11px!important;margin-left:8px!important}#book #bquick{gap:8px 14px}#book #bfilters{margin:9px 0;gap:3px}#book #bfilters button{padding:7px 6px}#book #bfilters button.active:after{height:2px}#book .bcard{min-height:146px}#bexp{max-width:175px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<iframe id=buck hidden title="Buck 负载阶跃实验"></iframe>
+<!-- WEB_ENTRY -->
+<style>#dynOptions{font-size:var(--sub);margin:4px 0;color:#cde4f7}#dynOptions summary{cursor:pointer;color:#80ead7;padding:5px}#dynInputs,#dynProps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}#dynOptions input,#dynType{display:block;padding:8px;font:inherit;margin:5px 0;max-width:100%;background:#07121e;color:#fff;border:1px solid #42637e;border-radius:7px}#dynOptions input{width:100%}#dynType{margin:12px 0}#pilot.inChat #qfeed{max-height:clamp(245px,calc(100vh - 448px),820px)}#qfeed .scope13{width:100%;min-width:570px;height:auto;background:#071424;border-radius:12px}#qfeed .tests13{border:1px solid #30526c;padding:12px;border-radius:12px}#qfeed .tests13 select{font:inherit;max-width:100%;margin:8px 0}
+</style><style>#qcontrols{display:flex;flex-wrap:wrap;align-items:center;gap:15px;padding:5px 0 10px;color:#c3daee}#qfull{width:19px;height:19px;vertical-align:middle;accent-color:#66ebc6}#qaccuracy{font:inherit;padding:3px 10px}#qrun{margin-left:auto}#qfeed .envelope{white-space:normal}#qfeed .envelope h3{font-size:1.24em;margin:0 0 8px}#qfeed .rangescroll{overflow:auto;max-height:340px;margin:10px 0}#qfeed .rangescroll th{position:sticky;top:0;background:#1c3448;color:#dcefff}#qfeed .rangescroll table{font-size:var(--sub)}#qfeed .rangescroll tr{background:#13263a}#qfeed .rangescroll tr.chosen{background:#144c42}#designer #asweep{width:100%;margin:10px 0;background:#24466a;color:white;font-size:16px;padding:11px}#pilot.inChat #qfeed{max-height:clamp(250px,calc(100vh - 405px),800px)}#pilot.inChat #qtext{min-height:44px;height:55px}#pilot.inChat #qentry{padding:8px 16px}
+</style><style>#qbar,#qfoot,#qexamples,.qbuttons{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+#qbar #qtag,#qstate{margin-left:auto;color:#aec8e7;font-size:var(--sub)}
+#pilot #qbar .on,#pilot #qsend,#pilot .qbuttons .best{background:#68edce;color:#072923;font-weight:700}
+#qfeed{max-height:48vh;overflow:auto;scrollbar-width:thin;scroll-padding:10px}
+#qfeed>div{margin:8px 0 14px;padding:14px 20px;background:#122034;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+#qfeed .mine{margin-left:auto;background:#19403f;color:#effffb;width:fit-content;max-width:87%}
+#qfeed .sim{border-left:4px solid #70edcd;background:#101e2d}
+#qfeed .warning{color:#ffcb89}
+#qentry{padding:17px 20px;background:#122137;border:1px solid #4d6b87;border-radius:18px;margin-top:10px}
+#qentry:focus-within{border-color:#64eace}
+#qtext{width:100%;min-height:72px;resize:vertical;font:inherit;font-size:calc(var(--fs) + 3px);color:white;background:none;border:none;outline:none;padding:0}
+#qtext::placeholder{color:#9db6d0}#qfoot{margin:0;border-top:1px solid #2f465d;padding-top:12px}#qauto{width:19px;height:19px;accent-color:#66ebc6;vertical-align:middle}
+#qpanel table{width:100%;font:inherit;white-space:nowrap;color:#dcecff}
+#qpanel td,#qpanel th{padding:7px;text-align:left}#qpanel tr.chosen{background:#15463e;color:#88ffe3}
+#qpanel button{font-size:var(--sub);padding:8px 14px}#qexamples button{border-radius:22px}
+#pilot [hidden]{display:none!important}#qfeed details{margin:10px 0;overflow:auto}#qfeed summary{cursor:pointer;color:#b1d8ff}
+
+#pilot.inChat{padding-top:0}#pilot.inChat .phero{display:none}#pilot.inChat #qfeed{max-height:clamp(235px,calc(100vh - 370px),720px)}#pilot.inChat #qexamples{display:none}#qfeed{overscroll-behavior:contain}
+
+#qbar{scroll-margin-top:80px}</style><style>body{--fs:16px;--sub:15px;background:#0a101c!important;color:#edf5ff}body.large{--fs:19px;--sub:18px}
+#chrome{gap:8px!important;background:#0c1523fa!important;border-bottom:1px solid #27374b;padding-left:2vw!important}
+#brand{margin-right:10px!important}#stretch{min-width:14px}#tabs{min-width:0;overflow:auto;scrollbar-width:thin;gap:2px!important}#tabs button,#cbig{font-size:var(--sub)!important;white-space:nowrap;padding:10px clamp(6px,.75vw,14px)!important;color:#c0cde1}#cbig{border:1px solid #415878;border-radius:10px;background:#16253b;font-weight:bold}#cbig[aria-pressed=true]{background:#80e9cf;color:#062a26}#tabs button.active{background:#153e3e;color:#78ffdc}
+#pilot{max-width:1120px;margin:0 auto;padding:clamp(12px,4vh,56px) 0 50px;font:var(--fs)/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif}
+#pilot p{margin:7px 0;color:#b6c9e1;font-size:inherit;line-height:1.65}
+.phero{position:relative;margin-bottom:24px}.psig{font-size:var(--sub);letter-spacing:2px;font-weight:700;color:#62e9ca}
+#pilot h1{font-size:clamp(31px,3vw,46px);margin:10px 0 6px;letter-spacing:1px;color:white;line-height:1.3}
+.phero svg{position:absolute;right:1%;width:28%;top:0;mask-image:linear-gradient(90deg,transparent,#000 16%,#000 89%,transparent)}
+.pbox,#pout article{background:linear-gradient(120deg,#14243a,#101c2e);border:1px solid #354e69;border-radius:20px;padding:20px 24px;box-shadow:0 16px 44px #02060c40}
+.pbox:focus-within{border-color:#57dec1;box-shadow:0 0 0 3px #5fdfbd20}
+#ptext{background:none;resize:vertical;border:none;outline:none;color:#f3fbff;font:500 calc(var(--fs) + 4px)/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;width:100%;min-height:88px;padding:0;box-shadow:none}
+#ptext::placeholder{color:#98aec9}
+.pbar,#pex,#pactions,#ckey,.pfields{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pbar{border-top:1px solid #304055;padding-top:14px}.pbar span{margin-right:auto;color:#b4c8de;font-size:var(--sub)}
+#pilot button,#ckey button{border:1px solid #354b66;padding:9px 16px;background:#142338;border-radius:11px;font-size:var(--fs);color:#e3efff;cursor:pointer}
+#pilot #pgo,#pactions button:last-child,#ckey #cfocus{background:#65eccb;color:#06241f;border-color:transparent;font-weight:bold}#pilot #pgo{padding:12px 26px;font-size:calc(var(--fs) + 2px)}
+#pilot button:hover,#ckey button:hover{filter:brightness(1.18);border-color:#72f8dc}
+#pex{margin:19px 0 28px}#pex b{margin-right:5px;color:#c6d4e8}#pex button{font-size:var(--sub);border-radius:22px;padding:7px 15px}
+.pintro{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:16px}
+.pintro div{background:#101b2b;padding:22px;border-radius:15px;border:1px solid #24364d;color:#bbcee5}
+.pintro b{display:block;color:#71e8cf;font-size:calc(var(--fs) + 2px);margin-bottom:7px}.pintro div:nth-child(2) b{color:#ffcc7d}.pintro div:last-child b{color:#9dc3ff}
+#pilot h2{font-size:calc(var(--fs) + 7px);margin:0 0 12px}.pfields{margin-bottom:14px}.pfields span{color:#bdd2ec;background:#0b1525;padding:5px 12px;border-radius:8px}.pfields strong,#pilot p.strong{color:white}
+#pilot .pass{color:#6cf7ce}#pilot .warn{color:#ffcd83}#pactions{margin-top:15px}
+#ckey{gap:16px;padding:8px 2px 12px;color:#eef6ff;font-size:var(--sub)}#ckey span:before{content:"";display:inline-block;width:28px;border-top:4px solid var(--wire);vertical-align:middle;margin-right:8px}#ckey span:nth-child(4):before{border-top-style:dashed}#ckey small{margin-right:auto}
+#circuitboard #cspace{grid-template-columns:202px minmax(0,1fr) 245px;height:clamp(460px,58vh,850px)}#circuitboard #ccentral,#circuitboard #csheet{background:#08121e}
+#circuitboard #cspace.wide{display:block;height:78vh}#cspace.wide #ccentral{height:100%}#cspace.wide :is(#cpalette,#cinspect){display:none}
+#circuitboard :is(button,select,input,label,small,.cat,.ctag,p,td,th,#cinfo,#cstatus){font-size:var(--sub)!important}#circuitboard :is(label,small,.ctag,#cstatus){color:#c3d6ec!important}
+#circuitboard #csheet .pin.done{fill:white;stroke:#08121e;stroke-width:1.5}#circuitboard #csheet .pin.hot{fill:#ffca44;stroke:white}#circuitboard #csheet .pick{stroke:#ffe164;stroke-width:3}
+body.large :is(#designer,#research,#twin,#book,#lab,#tools) :is(p,label,button,small,input,select,td,th,li,summary){font-size:18px!important;line-height:1.5}
+@media(max-width:1350px){#brand span,#ver{display:none!important}#tabs button{padding:9px 7px!important}}
+@media(max-width:1050px){.phero svg,#brand strong{display:none}#circuitboard #cspace{grid-template-columns:174px minmax(0,1fr) 205px}}
+@media(max-width:780px){.pintro{grid-template-columns:1fr}.pbar span{width:100%}#circuitboard #cspace:not(.wide){display:flex;height:auto;flex-direction:column}#cspace #ccentral{height:480px;order:-1}#cpalette,#cinspect{max-height:290px}#pilot .pbox{padding:15px}}
+#pilot:not([hidden]){display:block!important}#pilot>section:not(.pbox){background:none;border:none;padding:0;box-shadow:none}
+#circuitboard #cspace:not(.wide) :is(#cpalette,#cinspect,#ccentral){height:100%;min-height:0}
+#circuitboard #cspace{grid-template-rows:minmax(0,1fr)}
+@media(max-width:990px){#circuitboard #cspace:not(.wide){grid-template-rows:80px minmax(0,1fr)}}
+@media(max-width:780px){#circuitboard #cspace:not(.wide) #ccentral{height:460px}}
+#pout{scroll-margin-top:100px}#pilot button,#cbig{transition:none}
+#circuitboard #csheet [data-wire] .wirehit{vector-effect:non-scaling-stroke}</style><style>html{background:#0b0f17;color-scheme:dark;scrollbar-color:#374358 transparent;scrollbar-width:thin}
+body,body:has(#circuitboard:not([hidden])){--rail:208px;--line14:#263143;--surf:#151d2b;--muted:#a6b4c9;--blue14:#82b5ff;--gutter:clamp(18px,2.25vw,42px);margin:0!important;max-width:none!important;padding:84px var(--gutter) 26px calc(var(--rail) + var(--gutter))!important;background:#0b1019!important;min-height:100vh;font-family:"Segoe UI","Microsoft YaHei UI",sans-serif;--mint:#59e0c4;color:#f2f6ff}
+body[data-view="9"]{background:radial-gradient(ellipse at 70% 17%,#101f3966,transparent 58%),#0b1019!important}
+body:has(#circuitboard:not([hidden])){--rail:74px;--gutter:16px;padding-top:74px!important}
+body[data-sidebar=mini],body[data-sidebar=mini]:has(#circuitboard:not([hidden])){--rail:74px}
+body[data-sidebar=wide],body[data-sidebar=wide]:has(#circuitboard:not([hidden])){--rail:208px}
+#rail14{position:fixed;inset:0 auto 0 0;width:var(--rail);background:linear-gradient(176deg,#111925,#0f1520 78%);border-right:1px solid #253043;display:flex;flex-direction:column;z-index:51;overflow-y:auto;scrollbar-width:none;user-select:none}
+#rail14 #brand{height:65px;min-height:65px;justify-content:center;gap:9px;margin:0!important}
+#rail14 #brand strong{display:block;font-size:18px;letter-spacing:-.5px}#rail14 #brand span{display:inline!important;color:#bac7dd}
+#rail14 #tabs{display:flex;flex-direction:column;gap:5px!important;margin:0;width:100%;padding:3px 12px 20px;overflow:visible}
+#rail14 #tabs small{margin:22px 14px 10px;color:#8e9db5;font-size:calc(var(--sub) - 2px);letter-spacing:1.5px}
+#rail14 #tabs button{display:flex;align-items:center;gap:14px;flex:none;width:100%;padding:0 16px!important;height:46px;position:relative;font-size:var(--fs)!important;font-weight:500;color:#b4c1d5;border-radius:10px;letter-spacing:.25px;text-align:left}
+#rail14 #tabs button svg{color:#91a4bf}#rail14 #tabs button.active{background:linear-gradient(103deg,#233e69,#1d3150);color:#ecf5ff;font-weight:650;box-shadow:inset 0 0 0 1px #33578b}
+#rail14 #tabs button:hover{background-color:#202d40;color:white}#rail14 #tabs button.active svg{color:#8dc4ff}
+.sig14{margin:auto 16px 0;border-top:1px solid #263142;padding:18px 5px;display:flex;align-items:center;justify-content:center;gap:12px;color:#99aac5;font-size:14px}.sig14 b{color:#b9c7de;font-weight:500}
+body #chrome,body:has(#circuitboard:not([hidden])) #chrome{position:fixed;left:var(--rail);right:0;top:0;margin:0!important;height:64px;gap:14px!important;padding:0 12px 0 var(--gutter)!important;background:#0c121df5!important;backdrop-filter:blur(20px);border-bottom:1px solid #222d3e;flex-wrap:nowrap}
+#railSwitch{display:grid;place-items:center;background:none;color:#96abc7;padding:7px;border:none;border-radius:8px}
+#railSwitch:hover{color:white;background:#22304a}
+#crumb14{display:flex;align-items:center;font-size:var(--sub);gap:14px;color:#98abc4;white-space:nowrap}
+#crumb14 i{font-style:normal;color:#4b5b73}#crumb14 b{color:#e9effb;font-weight:600}
+#chrome #ver{font:var(--sub) "Microsoft YaHei UI",sans-serif;color:#9eafc9;white-space:nowrap;margin-right:5px}
+#chrome #ver i,#qtag i{display:inline-block;margin-right:9px;width:7px;height:7px;border-radius:50%;background:#54d9bc;box-shadow:0 0 0 4px #54d9bc14;vertical-align:middle}
+#chrome #cbig{padding:7px 14px!important;background:#192335;border-color:#303f55;color:#c7d6ec;font-size:var(--sub)!important}
+#chrome #cbig[aria-pressed=true]{background:#234974;color:white}
+button{cursor:pointer;transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s}button:disabled{cursor:default}button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #8abaff;outline-offset:2px}
+body #pilot{max-width:1090px;padding:0 0 12px;margin:auto}
+#pilot #qbar{margin:1px 0 0;gap:3px;position:relative;z-index:2}
+#pilot #qbar button{font-size:var(--sub);border:1px solid transparent;color:#afbed5;padding:8px 17px;font-weight:550;background:transparent}
+#pilot #qbar .on{color:#aaceff;background:#1b2c47;border-color:#294975}
+#pilot #qbar #qnew{display:flex;align-items:center;gap:6px;padding:8px 14px;margin-left:20px;border-color:#334258;background:#141e2e;color:#e0eafd}
+#pilot #qnew[hidden]{display:none!important}
+#qbar #qtag{color:#9eafc6}
+#pilot .phero{min-height:clamp(205px,28vh,310px);margin:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;isolation:isolate}
+#pilot .phero .mark14{display:flex;align-items:center;color:#85baff;gap:9px;font-size:var(--fs);font-weight:600;letter-spacing:1.4px}
+#pilot .mark14 svg{display:block;position:static;width:22px;mask-image:none}
+#pilot .phero h1{font-size:clamp(34px,3.15vw,53px);letter-spacing:1px;font-weight:700;margin:14px 0 7px;line-height:1.35;color:#f0f4ff}
+#pilot .phero h1 span{background:linear-gradient(106deg,#8dacf9,#51e7e7);background-clip:text;color:transparent}
+#pilot .phero p{font-size:calc(var(--fs) + 1px);color:#a5b8d2;margin:4px 0}
+#coil14{position:absolute;right:-1%;top:50%;transform:translateY(-50%);width:48%;height:auto;max-height:105%;object-fit:contain;z-index:-1;background:none;mask-image:linear-gradient(90deg,transparent 0%,black 26%,black 91%,transparent)}
+#pilot:not(.inChat) #qfeed,#pilot.inChat #qfeed>div:first-child,#pilot.inChat .start14,#pilot.inChat .phero,#pilot.inChat #qpanel>p{display:none}
+#pilot #qentry,#pilot .pbox{padding:20px 24px 15px;margin:0;background:linear-gradient(118deg,#172339,#131c2d 55%,#132237) padding-box,linear-gradient(120deg,#547bc2,#364968 58%,#31607b) border-box;border:1px solid transparent;box-shadow:0 14px 50px #05091155,0 0 40px #3466ff08;border-radius:21px}
+#pilot #qentry:focus-within,#pilot .pbox:focus-within{border-color:#669dff;box-shadow:0 0 0 3px #4778dd25,0 18px 50px #05091177}
+.input14{display:flex;gap:8px;align-items:center;font-weight:600;font-size:var(--fs);color:#d9e6ff}.input14 svg{color:#85baff}
+#pilot #qtext,#pilot #ptext{height:clamp(68px,9vh,122px);padding:10px 0;resize:vertical;display:block;min-height:55px;font-size:calc(var(--fs) + 3px);line-height:1.65;box-shadow:none}
+#pilot #qtext::placeholder{color:#97a9c4}
+#pilot #qcontrols{border-top:1px solid #34435c;padding:14px 0 0;display:flex;gap:14px;align-items:center;font-size:var(--sub);color:#c2d2ed}
+#qcontrols label{white-space:nowrap;cursor:pointer}
+#qcontrols input{accent-color:#77a9ff;margin:0 5px 2px 0}
+#qcontrols #qaccuracy{font:inherit;color:#e6efff;background:#101a2c;border:1px solid #304360;border-radius:7px;padding:5px 6px}
+#pilot #qcontrols button,#pilot #qnew{font-size:var(--sub);padding:10px 18px;border-radius:10px}
+#pilot #qcontrols #tune14{display:flex;gap:8px;align-items:center;border:none;border-left:1px solid #38475d;padding:4px 8px 4px 18px;border-radius:0;color:#b7cfed;background:none}
+#pilot #qcontrols #tune14:hover{color:#fff}
+#pilot #qrun{margin-left:auto;background:#202f49;border-color:#3d5070}
+#pilot #qcontrols #qsend,#pilot #pgo,#settings14 .done14 button{padding:11px 25px;background:linear-gradient(120deg,#537eff,#366ce7);color:white;border:1px solid #638ffa;box-shadow:0 5px 18px #2459d837;min-width:104px;font-weight:bold}
+#pilot button:hover:not(:disabled){filter:brightness(1.14)}
+#pilot #qfoot{margin-top:7px;border:0;padding:0;font-size:var(--sub);color:#a4b5cc}
+#pilot:not(.inChat) #qfoot{display:none}#pilot #qfoot button{padding:4px 8px;font-size:14px;background:none;border-color:transparent;color:#a6c9ff}
+#pilot #qstate{margin:0 auto 0 0;color:#c4d3e9}
+.start14{color:#e3eaf7;font:600 calc(var(--fs) + 1px) "Microsoft YaHei UI";margin:clamp(20px,3.6vh,44px) 0 15px;display:flex;align-items:center;gap:14px}.start14 span{font:400 var(--sub) "Microsoft YaHei UI";color:#94a6c2}
+#qexamples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#pilot #qexamples button{position:relative;overflow:hidden;background:linear-gradient(125deg,#151e2d 40%,#16243c);text-align:left;padding:20px 22px;border:1px solid #2b3950;border-radius:16px;--accent:#80acff;color:#e4edff}
+#pilot #qexamples button:nth-child(2){--accent:#52d9c5;background:linear-gradient(125deg,#151e2d 40%,#122c31)}
+#pilot #qexamples button:last-child{--accent:#c5a1ff;background:linear-gradient(125deg,#151e2d 40%,#251f3f)}
+#pilot #qexamples button:hover{border-color:var(--accent);transform:translateY(-2px)}
+#qexamples button div{color:var(--accent);display:flex;align-items:center;justify-content:space-between;font-size:var(--fs);font-weight:600}
+#qexamples strong{display:block;font:600 calc(var(--fs) + 6px) "Segoe UI","Microsoft YaHei UI";margin:17px 0 4px;letter-spacing:.2px}
+#qexamples small{color:#adbed7;font-size:var(--sub)}
+#qexamples .mini14{position:absolute;bottom:13%;right:6%;width:29%;color:var(--accent);opacity:.9}
+#pilot #qpanel>p{margin:22px 0;color:#8fa3bf;font-size:var(--sub)}
+#pilot.inChat{max-width:1370px}
+#pilot.inChat #qfeed{margin:14px 0;max-height:none;height:calc(100dvh - 363px);min-height:225px;scrollbar-width:thin;padding-right:5px}
+#pilot.inChat #qentry{padding:7px 18px 10px;border-radius:16px}
+#pilot.inChat #qcontrols{padding-top:8px}
+#pilot.inChat .input14{display:none}
+#pilot.inChat #qtext{height:56px;min-height:45px}
+#pilot #qfeed .mine{border-radius:18px 18px 2px 18px;background:#22467b;color:#fff}
+#pilot #qfeed .sim{border-radius:13px;border-left:3px solid #5d9cff;background:#141e2d}
+#pilot #qfeed .envelope{border:1px solid #33475e;padding:22px}
+#pilot #qfeed .envelope h3{font-size:calc(var(--fs) + 6px)}
+#pilot #qfeed .envelope .rangescroll{border-radius:10px}
+#settings14{color:#dceaff;background:#111c2b;width:min(900px,92vw);border:1px solid #3c5275;border-radius:20px;max-height:90vh;padding:0;box-shadow:0 30px 100px #0009}
+#settings14[open]{display:flex;flex-direction:column}
+#settings14::backdrop{background:#030914a8;backdrop-filter:blur(6px)}
+#settings14 .body14{overflow:auto;min-height:0;padding:20px 25px}
+#settings14 .top14,#settings14 .done14{display:flex;align-items:center;justify-content:space-between;padding:15px 25px;background:#172437}
+#settings14 .top14 h2{font-size:22px;margin:0}
+#settings14 .done14{justify-content:flex-end}
+#settings14 #dynOptions{background:none;padding:0}
+#settings14 summary{display:none}
+#settings14 input{box-sizing:border-box;font-size:var(--fs);width:100%}
+#settings14 #dynProps[hidden]{display:none}
+#settings14 p{line-height:1.7;color:#b6c9e5}
+#settings14 .done14 button{border-radius:10px}
+#circuitboard #cdevices[hidden]{display:none!important}
+#circuitboard #parts14{display:flex;gap:6px;align-items:center}
+#circuitboard #parts14[aria-expanded=true]{color:#9dcaff;background:#213856}
+#circuitboard #ctools{border-radius:13px;background:#151f2d;border:1px solid #23324a;padding:8px 12px;margin:10px 0}
+#circuitboard #ckey{padding:1px 4px 10px}
+#circuitboard #cspace{height:clamp(455px,calc(100vh - 300px),1100px)}
+#circuitboard #cspace.wide{height:82vh}
+#circuitboard #ccentral{border:1px solid #3a526b;border-radius:14px;overflow:hidden}
+#circuitboard #cpalette .cat{margin-top:16px}
+#circuitboard #cpalette button{padding-block:7px}
+#dt,#research,#designer,#circuitboard{--bg:#141d2a;--p:#141d2a;--panel:#141d2a;--dim:#a9bad2;--quiet:#a5b8d3}
+#designer .ap,#research .rpanel,#dt .dbox,#circuitboard .cb,#lab section,#lab aside,#lab #cards>div{box-shadow:inset 0 0 0 1px #283449;border-radius:15px}
+#designer #akpis>div,#dt #dmeters>div,#lab #cards>div{position:relative;overflow:hidden;background:linear-gradient(115deg,#18283e,#151e2e);padding:19px 20px}
+:is(#designer #akpis,#dt #dmeters,#lab #cards)>div:after{content:'';display:block;width:36px;height:3px;background:#79a9fc;position:absolute;right:15px;top:18px;border-radius:4px}
+:is(#designer #akpis,#dt #dmeters,#lab #cards)>div:nth-child(2):after{background:#63efd2}
+:is(#designer #akpis,#dt #dmeters,#lab #cards)>div:nth-child(3):after{background:#ffbe72}
+:is(#designer #akpis,#dt #dmeters,#lab #cards)>div:nth-child(4):after{background:#bc9aff}
+#dt .dtitle,#designer #asummary{background:radial-gradient(ellipse at right top,#173952,transparent 65%),linear-gradient(105deg,#18253c,#142036);box-shadow:inset 0 0 0 1px #2a4059}
+#designer #asweep{background:#234577;border:1px solid #3c65a3}
+:is(#designer,#dt,#research,#lab,#book) :is(button,input,select,label,p,small){font-size:var(--sub)}
+#designer p,#designer label,#dt label,#dt .dbox p,#dt button,#dt select,#book p,#research label{font-size:var(--sub)}
+#designer #ainput label{grid-template-columns:minmax(75px,1fr) 85px 38px}
+#designer #ainput input{width:100%}
+#designer #ainput #azvs{width:auto}
+#designer #asteps span{border-radius:9px}
+#designer #akpis strong,#dt .display{font-family:"Segoe UI",sans-serif;font-weight:620;letter-spacing:0;font-variant-numeric:tabular-nums}
+#circuitboard #cgo,#designer #ago,#research #rgo{background:#65e6ce;color:#06211e}
+#pilot #qfeed .tests13{background:#101a2a}
+#pilot #qfeed summary{font-weight:550;padding:4px}
+#pilot #qfeed>div{font-size:var(--fs)}
+body[data-sidebar=mini] #rail14 :is(#brand strong,#tabs span,#tabs small,.sig14 span),body[data-view="8"]:not([data-sidebar=wide]) #rail14 :is(#brand strong,#tabs span,#tabs small,.sig14 span){display:none!important}
+body #rail14 #tabs button{justify-content:flex-start}
+body:is([data-sidebar=mini],[data-view="8"]:not([data-sidebar=wide])) #rail14 #tabs button{justify-content:center;padding:0!important}
+@media(max-width:1100px){
+ body:not([data-sidebar=wide]){--rail:74px}
+ body:not([data-sidebar=wide]) #rail14 :is(#brand strong,#tabs span,#tabs small,.sig14 span){display:none!important}
+ body:not([data-sidebar=wide]) #rail14 #tabs button{justify-content:center;padding:0!important}
+ #pilot #qcontrols{gap:9px}
+}
+@media(max-width:1080px){
+ #pilot #qexamples button{padding:14px}#qexamples .mini14{width:20%}
+ #pilot .phero p{max-width:55%}#pilot #qcontrols #tune14{padding-left:10px}
+ #pilot #qcontrols button{padding:9px 12px}#pilot #qcontrols #qsend{padding:10px 15px;min-width:78px}
+ #qbar #qtag{font-size:14px}
+ #designer #akpis>div,#dt #dmeters>div{padding:14px}
+}
+@media(max-height:780px){
+ #pilot .phero{min-height:195px}#pilot .phero h1{font-size:35px;margin:7px 0}
+ #pilot #qentry{padding:14px 19px 11px}#pilot #qexamples button{padding:14px 17px}#pilot #qexamples strong{margin-top:10px}
+ #rail14 #tabs small{margin-top:10px}#rail14 #tabs button{height:41px}
+ #pilot .start14{margin:18px 0 10px}
+}
+@media(max-width:910px){
+ #pilot #qbar #qtag,#chrome #ver{display:none}#pilot #qbar #qnew{margin-left:auto}#coil14{width:41%}
+ #qexamples .mini14{display:none}#qexamples{gap:8px}#qexamples strong{font-size:18px}
+ #pilot .phero h1{font-size:30px}#qcontrols #tune14 svg{display:none}
+ #pilot #qcontrols{gap:7px}#pilot #qcontrols button{font-size:14px}
+}
+@media(max-width:750px){
+ body,body:has(#circuitboard:not([hidden])){--rail:60px;--gutter:10px}#rail14 #tabs{padding:4px}
+ #pilot .phero p{max-width:100%}#coil14{display:none}#qexamples{grid-template-columns:1fr}
+ #crumb14 :is(span,i){display:none}#pilot .phero{min-height:168px}#chrome #cbig{padding:6px!important}
+}
+
+#qfeed .metrics14{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0;font-size:var(--sub);color:#bccce4}
+#qfeed .metrics14 div{border-radius:12px;background:#1b2b41;padding:14px 16px}
+#qfeed .metrics14 strong{font:600 calc(var(--fs) + 8px) "Segoe UI",sans-serif;color:#90beff;display:block;margin-top:5px;font-variant-numeric:tabular-nums}
+#qfeed .metrics14 div:nth-child(2) strong{color:#67e2d5}#qfeed .metrics14 div:nth-child(3) strong{color:#c6acff}#qfeed .metrics14 div:last-child strong{color:#ffca89}
+#pilot #qfeed .envelope>details{background:#101a28;margin:7px 0;padding:9px 13px;border:1px solid #273951;border-radius:12px}
+#pilot #qfeed .envelope>details[open]{border-color:#4e77aa}
+#pilot #qfeed .envelope>.qbuttons{margin:14px 0 20px}
+#pilot #qfeed .envelope .qbuttons .best{background:#3877ee;color:#fff}
+#qfeed .envelope .rangescroll .chosen{background:#124038}
+#pilot #qfeed .envelope .rangescroll :is(td,th){padding:10px}
+#pilot #qfeed .envelope>p{line-height:1.75}
+#qfeed .scope13{font-size:16px}
+#coil14{max-height:96%;right:0}
+#circuitboard #ckey small{margin-right:auto}
+#pilot :is(#qrun,#qsend,#tune14){white-space:nowrap}
+@media(max-width:1100px){
+ #circuitboard #cspace:not(.wide){display:grid;grid-template-rows:65px minmax(0,1fr);grid-template-columns:minmax(0,1fr) 220px;height:clamp(535px,69vh,800px)}
+ #circuitboard #cspace:not(.wide) #cpalette{grid-column:1/-1;display:flex;overflow:auto;gap:8px;align-items:center}
+ #circuitboard #cpalette button{white-space:nowrap;flex:none;width:auto}
+ #circuitboard #cpalette #cfind{width:145px;flex:none;margin:0}
+ #circuitboard #cpalette .cat,#ckey small{display:none}
+ #circuitboard #ckey{gap:11px}
+ #circuitboard #ckey button{font-size:14px;padding:8px}
+ #circuitboard #ckey span{font-size:14px}
+ #circuitboard #ckey span:before{width:20px}
+}
+@media(max-width:900px){
+ #qfeed .metrics14{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #circuitboard #cspace:not(.wide){grid-template-rows:62px 420px auto;grid-template-columns:100%;height:auto}
+ #circuitboard #cspace:not(.wide) #cinspect{max-height:285px;overflow:auto}
+ #pilot .phero p{max-width:62%}
+ #pilot #qentry{padding-inline:12px}
+ #pilot #qcontrols{gap:9px}
+ #pilot #qcontrols #tune14{font-size:14px}
+}
+@media(max-width:780px){#circuitboard #cspace:not(.wide) #ccentral{height:420px;order:0}}
+@media(max-height:660px){#pilot .phero{min-height:165px}#pilot #qtext{height:51px}#pilot #qbar button{padding:6px 13px}#pilot #qexamples strong{margin-top:6px}#rail14 #tabs button{height:38px}}
+#settings14 #dynInputs>strong,#settings14 h3{display:block;grid-column:1/-1;font-size:calc(var(--fs) + 2px);margin:12px 0 4px;color:#e5f0ff}
+#settings14 #dynInputs{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 20px}
+#settings14 #dynOptions p{margin:0 0 9px}#settings14 #dynType{width:100%;margin-bottom:15px}
+#qfeed .scope13{cursor:zoom-in}
+#scope14{max-width:95vw;width:1450px;background:#0c1727;color:#deebff;border:1px solid #405677;border-radius:17px;padding:0}
+#scope14::backdrop{background:#040914da;backdrop-filter:blur(5px)}
+#scope14>div{display:flex;justify-content:space-between;align-items:center;font-size:19px;padding:12px 22px}
+#scope14 section{padding:0;background:#0a1726}
+#scope14 .scope13{height:auto;max-height:76vh;min-width:0;width:100%;font-size:16px}
+#scope14 button{padding:6px;color:#dfebff}
+#pilot.inChat #qtext{font-size:var(--fs)}
+#pilot #qpanel #tune14[hidden]{display:none!important}
+#pilot #qcontrols #qauto{margin-left:auto}
+body[data-view="9"]{padding-bottom:5px!important}
+#pilot #qpanel>p{margin:17px 0 0}
+@media(max-width:1100px) and (min-width:751px) and (min-height:695px){
+ body:not([data-sidebar=wide]) #rail14 #tabs button span{display:block!important;font-size:13px;letter-spacing:0}
+ body:not([data-sidebar=wide]) #rail14 #tabs button{flex-direction:column;gap:4px;height:53px}
+ body:not([data-sidebar=wide]) #rail14 #tabs{padding:4px 5px;gap:3px!important}
+}
+@media(max-width:900px){#settings14 #dynInputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(min-width:1101px) and (max-width:1290px) {
+ body[data-view="9"]:not([data-sidebar=mini]){--rail:184px;--gutter:22px}
+ #rail14 #brand strong{font-size:16px}
+ #rail14 #brand svg{width:31px}
+ #pilot #qcontrols{gap:10px}
+ #pilot #qexamples button{padding:16px}
+ #pilot .phero p{max-width:56%}
+ #pilot #qcontrols button{padding:9px 13px}
+ #pilot #qcontrols #qsend{padding:10px 16px}
+ #pilot .phero{min-height:clamp(180px,26vh,223px)}
+ #pilot .start14{margin-top:19px}
+ #pilot #qexamples strong{margin-top:10px}
+ #pilot #qexamples .mini14{width:24%}
+}
+@media(min-width:1101px) and (max-width:1240px){
+ body:not([data-view="9"]):not([data-sidebar=wide]){--rail:74px}
+ body:not([data-view="9"]):not([data-sidebar=wide]) #rail14 :is(#brand strong,#tabs small,.sig14 span){display:none!important}
+ body:not([data-view="9"]):not([data-sidebar=wide]) #rail14 #tabs button{justify-content:center;flex-direction:column;padding:0!important;height:51px;gap:3px}
+ body:not([data-view="9"]):not([data-sidebar=wide]) #rail14 #tabs{padding:4px 5px}
+ body:not([data-view="9"]):not([data-sidebar=wide]) #rail14 #tabs button span{font-size:13px;display:block!important}
+}
+@media(min-width:1101px) and (max-height:810px){#rail14 #tabs button{height:41px}#rail14 #tabs small{margin:9px 14px 6px}}</style><style>#circuitboard #ckey{gap:12px;background:#111c2b;padding:9px 12px;border-radius:12px;margin-bottom:10px;box-shadow:inset 0 0 0 1px #22334a}
+#circuitboard .flex15{flex:1}
+#circuitboard #ckey button{padding:8px 13px;font-size:var(--sub);line-height:1.25}
+#circuitboard #ckey #cplan{background:#346ee6;border-color:#598cfc;font-weight:650;color:white}
+#circuitboard #ckey #cfocus{background:#183b42;border-color:#216260;color:#7cf2d6}
+#circuitboard #ckey button:hover{filter:brightness(1.28)}
+#circuitboard #cspace{gap:12px;grid-template-columns:201px minmax(0,1fr) 232px}
+#circuitboard #cpalette{padding:12px;scrollbar-width:thin}
+#circuitboard #cpalette button{gap:9px;align-items:center;display:flex;padding:5px 3px;text-align:left;margin:2px 0;color:#dce9fd;font-size:var(--sub)!important;line-height:1.3}
+#circuitboard #cpalette button[hidden]{display:none}
+#circuitboard #cpalette svg{height:34px;width:39px;overflow:visible}
+#circuitboard #cpalette .cat{border-top:1px solid #2b394c;padding:14px 0 5px;margin:10px 0 2px 0;color:#99bbec;font-weight:650}
+#circuitboard #cfind{top:-12px;border:1px solid #344761;padding:10px 8px}
+#circuitboard #ccentral{border-color:#3c5471;box-shadow:inset 0 0 0 1px #112339}
+#circuitboard #csheet{background:radial-gradient(ellipse at 50% 44%,#0d1929,#07121f)}
+#csheet .tag15,#csheet .probe15{cursor:pointer}
+#csheet .tag15:hover rect{fill:#23405c}
+#csheet .body:hover .outline15{fill:#538eff16;stroke:#618cca;stroke-width:1.8}
+#csheet .body .pick{fill:#5fc8ff16;stroke:#7cffd6;stroke-width:2.2;stroke-dasharray:6 4}
+#circuitboard #czoomtools{border:1px solid #324763;padding:5px 7px;border-radius:12px;box-shadow:0 3px 14px #020a1445}
+#circuitboard #czoomtools button{background:transparent;font-size:16px!important}
+#circuitboard #czoomtools button:hover{background:#294363}
+#circuitboard #czoomtools #cscale{min-width:48px;color:#e1efff;font:600 15px Segoe UI}
+#circuitboard #cstatus{font-weight:550}
+@media(max-width:1200px){#circuitboard #ckey{gap:8px}#circuitboard #ckey button{padding:7px 9px}#circuitboard #ckey span:before{width:19px}}
+@media(max-width:1100px){#circuitboard #cspace:not(.wide){grid-template-columns:minmax(0,1fr) 220px}#circuitboard #cspace #cpalette{padding:6px 12px}#circuitboard #cpalette #cfind{top:0;left:0}}
+@media(max-width:900px){#circuitboard #cspace:not(.wide){grid-template-columns:100%}#circuitboard #ckey .flex15{flex-basis:100%;height:0}}
+
+#circuitboard #cspace.wide{height:clamp(440px,calc(100vh - 278px),1200px)}
+#circuitboard #ckey button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#circuitboard #ckey span{white-space:nowrap}
+#circuitboard #ckey button svg{width:17px;height:17px}
+#circuitboard #cspace.wide #ccentral{border-color:#41638a}
+#circuitboard #ccentral:focus-within{box-shadow:0 0 0 1px #4879b3}
+#circuitboard #ctop h3{font-weight:650;font-size:18px;letter-spacing:1px}
+@media(max-width:1380px){#circuitboard #ckey button{padding:8px 10px}}
+@media(max-width:1180px){#circuitboard #ckey button svg{display:none}}
+@media(max-width:1150px){#circuitboard #ckey .flex15{flex-basis:100%}#circuitboard #ckey{gap:8px 14px}}
+
+@media(max-height:810px){
+ #circuitboard #cspace.wide{height:clamp(360px,calc(100vh - 285px),620px)}
+ body.large #circuitboard #cspace.wide{height:clamp(360px,calc(100vh - 370px),620px)}
+}
+#circuitboard #ctext15{min-width:84px}
+#circuitboard #ctools #cmodes button.on{background:#153d40;color:#87ffda;box-shadow:inset 0 0 0 1px #2e655c}
+#circuitboard #cinspect h3{color:#d5e9ff;letter-spacing:.4px}
+#circuitboard #cinfo{line-height:1.65}</style><style>#plus23{max-width:1580px;margin:auto;color:#e4efff;font-size:var(--fs);--ink:#80b6ff}
+#plus23 h1{font-size:26px;margin:0 auto 0 0}#plus23 h3{font-size:calc(var(--fs) + 2px);margin:0 0 14px;color:#eff6ff}
+#plus23 p{font-size:var(--sub);line-height:1.75;color:#b5c9df;margin:10px 0}
+#plus23 :is(.xrow,.xbar,.xlegend){display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+#plus23 .xrow{align-items:flex-end}
+#plus23 :is(button,input,textarea,select){font:inherit;border-radius:9px;max-width:100%;border:1px solid #30435c;background:#101928;color:#dceaff;padding:9px 12px}
+#plus23 button{font-size:var(--sub);background:#1e3049;cursor:pointer}
+#plus23 button:hover{border-color:#70b8ff}
+#plus23 button.main{background:#69e2cc;color:#072d2c;font-weight:bold}
+#plus23 label{display:flex;flex-direction:column;gap:6px;color:#acbfd8;font-size:var(--sub)}
+#plus23 input[type=number]{width:126px}
+#plus23 input[type=text]{width:260px;text-align:left}
+#plus23 input[type=file]{width:230px}
+#plus23 textarea{background:#081422;min-height:225px;resize:vertical;width:100%;font:15px/1.52 Consolas,monospace;text-align:left}
+#plus23 #x_tabs{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+#x_tabs button{flex:auto;white-space:nowrap}#x_tabs small{font:13px Consolas;color:#86ace1;margin-right:7px}
+#plus23 .selected{background:#244c80;color:white;border-color:#518ad4}
+#plus23 .xp,#plus23>div>details{background:#141f30;border-radius:16px;padding:18px 21px;border:1px solid #263750;margin-bottom:15px}
+#plus23 .xm{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0}
+.xm div{background:linear-gradient(125deg,#192c46,#192438);color:#b5c9e1;padding:14px;border-radius:13px;font-size:var(--sub)}
+.xm b{display:block;color:#89bbff;font:600 22px "Segoe UI",sans-serif;margin-top:6px}
+.xm div:nth-child(even) b{color:#6de8cd}
+#plus23 .xt{overflow:auto;max-height:365px;border-radius:10px;margin:12px 0}
+#plus23 table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:var(--sub)}
+#plus23 th,#plus23 td{text-align:left;padding:10px;border-bottom:1px solid #28374e}
+#plus23 th{position:sticky;top:0;background:#223753;color:#cde2ff}
+#plus23 svg{width:100%;height:auto;max-height:400px;background:#081524;border-radius:12px;touch-action:none}
+#plus23 svg text{fill:#c0d3ed;font:15px "Segoe UI",sans-serif}#x_wave svg{cursor:crosshair}
+#plus23 .xlegend{font-size:var(--sub);margin:14px 2px 8px}#plus23 .xlegend small{margin-left:auto}
+#plus23 summary{color:#9bc6fa;cursor:pointer;padding:10px 0}
+#plus23 pre{white-space:pre-wrap;word-break:break-word}
+#x_notice:not(:empty){position:sticky;top:68px;z-index:8;padding:12px 17px;background:#153b3c;color:#81f4db;border-radius:11px;margin-bottom:10px}
+#x_notice.xbad{background:#452c22;color:#ffd091}
+#plus23 [hidden]{display:none!important}#plus23 button:disabled{opacity:.5}
+#rail14 #tabs button[aria-label="工程工作台"]{color:#a2c4ff}
+#rail14 #tabs button[aria-label="工程工作台"] span{white-space:nowrap}
+@media print{body,body:has(#circuitboard:not([hidden])){padding:0!important;margin:0!important;print-color-adjust:exact}#rail14,#chrome,#x_tabs,#x_notice,#plus23 button,#plus23 input[type=file]{display:none!important}#plus23 .xt{max-height:none;overflow:visible}#plus23 table{white-space:normal;font-size:11px}#plus23 .xm,#plus23 svg{break-inside:avoid}#plus23 textarea{height:300px}}
+
+#loss23:not(:empty){padding:10px;color:#ffc577}#x_opinion,#x_extraction{white-space:pre-wrap;line-height:1.8}
+#plus23[data-theme="1"] :is(.xp,button,input,select,textarea,td,.xm div){background:#030912;color:white;border-color:#98c7ff}
+#plus23[data-theme="1"] :is(label,p,h3){color:white}
+#plus23[data-theme="2"]{background:#ebf2fa;padding:16px;border-radius:18px;color:#132c42}
+#plus23[data-theme="2"] :is(.xp,input,select,textarea,td,.xm div){background:white;color:#172d40;border-color:#bacddc}
+#plus23[data-theme="2"] :is(label,p,h3,.xm b){color:#163d60}
+#plus23[data-theme="2"] svg{background:#101e30}
+#plus23[data-theme="2"] .xlegend{background:#101e30;padding:8px}
+#plus23 .xt td{max-width:400px;overflow-wrap:anywhere;white-space:normal}
+@media screen and (min-width:1100px){#plus23:is([data-dock="1"],[data-dock="2"]){display:grid;grid-template-columns:145px minmax(0,1fr);gap:14px}#plus23[data-dock="2"]{grid-template-columns:minmax(0,1fr) 145px}#plus23:is([data-dock="1"],[data-dock="2"]) .xbar{grid-column:1/-1}#plus23:is([data-dock="1"],[data-dock="2"]) #x_tabs{grid-row:2/4;grid-column:1;align-self:start;position:sticky;top:80px}#plus23[data-dock="2"] #x_tabs{grid-column:2!important}}
+#plus23[hidden]{display:none!important}#rail14 #tabs{overflow-y:auto}</style><script src="pdf23.js"></script><script src="engine23.js"></script><style>#plus23 .hub35{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}#plus23 .hub35 button{background:transparent;color:#a9bdd4;border-color:transparent;font-weight:bold}#plus23 .hub35 .on{background:#163d44;color:#75f1cf}#plus23 .hero35{background:linear-gradient(110deg,#183355,#133536);padding:20px 24px;border-radius:16px;margin-bottom:14px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}#plus23 .hero35 strong{font-size:21px;color:#fff}#plus23 .hero35 span{color:#9bdbc9}#plus23 .hero35 input{flex:1;min-width:260px}#plus23 .xp{box-shadow:0 5px 14px #07111c25}#plus23 .xrow{row-gap:14px}#plus23 .xrow button.main{padding-inline:18px}#plus23 div[id^=x_page]{min-width:0}#plus23 .drag35{cursor:move}#plus23 textarea.short35{min-height:86px}#plus23 .hub35 input{margin-left:auto}#plus23 .s35{white-space:pre-wrap;line-height:1.7}#plus23 summary{cursor:pointer;padding:10px}#plus23 .xt td{font-variant-numeric:tabular-nums}#plus23 #x_box35{height:360px;cursor:crosshair}#plus23 #x_tabs{margin:8px 0 16px}#plus23[data-dock] .hub35{grid-column:1/-1;grid-row:2}#plus23[data-dock="1"] #x_tabs,#plus23[data-dock="2"] #x_tabs{grid-row:3/5!important}#plus23[data-theme="2"] .hub35 button{color:#245579}#plus23[data-theme="2"] .hub35 .on{color:white}#plus23 .xp canvas{max-width:100%}@media print{.hub35{display:none!important}}
+#plus23 .fold35>:not(h3){display:none!important}#plus23 .drag35:after{content:"⠿";float:right;color:#79a4bb}#plus23 .hero35 button{flex-shrink:0}
+</style><style>#plus23 .hub35 input{width:205px;text-align:left}#plus23 #x_board39{max-height:650px;min-height:360px;cursor:crosshair}#x_board39 [data-u]{cursor:move}#x_board39 [data-path]:hover{stroke:white}#plus23 .em37{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:14px 0}#plus23 .em37 canvas{width:min(440px,100%);border-radius:12px}#plus23 #x_text37{flex:1;min-width:200px}#plus23 #x_text37 p{font-size:17px}#plus23 #x_diag38{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}#plus23 #x_status39,#plus23 #x_pin39,#plus23 #x_status38{padding:10px 0;color:#73d7cc;font-size:16px}#plus23[data-theme="2"] :is(#x_status39,#x_pin39,#x_status38){color:#116764}
+#plus23 #x_persp37,#plus23 #x_map37{height:auto!important;max-height:none!important;aspect-ratio:auto}#plus23 #x_persp37{width:min(100%,900px)!important;display:block;margin:auto}#plus23 #x_map37{width:min(430px,100%)!important}#plus23 #x_pad39{min-height:64px;height:92px}#plus23 #x_case36:empty{display:none}
+</style><style>#x_polar38 svg{display:block;width:min(100%,580px);margin:16px auto;background:#0a2033;border-radius:18px;font:600 15px Segoe UI;fill:white}#x_polar38 text{fill:#efffff}#x_io38{padding:12px;background:#16334a;color:#fff;border-radius:10px}#x_io38 summary{cursor:pointer;font-weight:bold}#x_net38{width:100%;font:16px/1.55 Consolas;max-height:240px}#x_pin39,#x_spTable,#x_dir38{max-height:265px;overflow:auto;line-height:1.8}#x_spTable th{position:sticky;top:0;background:#16334a;color:white}
+</style></html>

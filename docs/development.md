@@ -1,0 +1,48 @@
+# 构建与维护
+
+[返回首页](../README.md) · [实验手册](experiments.md)
+
+## 源码结构
+
+| 路径 | 用途 |
+| --- | --- |
+| [src/desktop](../src/desktop) | C# WinForms 宿主、WebView2、串口、实验回路与进程桥 |
+| [src/web/order.json](../src/web/order.json) | 共享作用域脚本的装配顺序 |
+| [src/web/network.js](../src/web/network.js) · [canvas.js](../src/web/canvas.js) | 电路网络、元件、探头和交互 |
+| [src/web/wiring.js](../src/web/wiring.js) · [energy.js](../src/web/energy.js) | 缺失节点搜索、开关模型和证书计算 |
+| [src/web/spin.wgsl](../src/web/spin.wgsl) | 微磁 WebGPU 内核 |
+| [src/controller](../src/controller) | C 控制器与成对的 WebAssembly 样例 |
+| [src/inference](../src/inference) | 选配的本地推理进程 |
+| [tests](../tests) | Node 内置测试，覆盖模型、接线、控制器和证书 |
+
+## 构建顺序
+
+在 Windows x64 安装 Node.js 22+ 和 WebView2 Runtime，确认系统能使用 .NET Framework 4.8 的 64 位 C# 编译器、curl.exe 和 tar.exe。在可写目录中运行以下命令。
+
+```powershell
+npm ci --ignore-scripts --omit=optional
+npm run build
+npm test
+npm run desktop
+```
+
+网页装配脚本按顺序连接源码，嵌入 WGSL、Buck 示例和控制器资产，生成网页及两个依赖脚本。WebView2 SDK 从 NuGet 下载到 `.cache`，验证 SHA-256 后提取三个 DLL。桌面编译无需 Office。运行时保留整个 `dist` 目录。仅预览界面时可用 Edge 打开 `dist/PulseLab-44.html`，串口与本机推理需要桌面端。
+
+各 JS 文件按原有共享作用域分段，部分文件是同一闭包的不同段落。语法检查针对装配后的完整脚本。修改 ctrl.c 后应重新编译与之匹配的 ctrl.wasm，保留 reset、tripped 和 step 导出。默认构建使用随库提供的 WASM。
+
+## 桌面自测
+
+```powershell
+$p = Start-Process .\dist\PulseLab-Studio-44.0.exe -ArgumentList '--test','v44' -Wait -PassThru
+$p.ExitCode
+```
+
+返回 0 表示该组检查通过。v44 检查能量面板、缺线搜索和百万格 GPU 短测，需要支持 WebGPU 的显卡和驱动。自测使用 TestData44，日常使用 StudioData44。两者均保存在程序目录，构建不会自动搬入旧版本的本地数据。
+
+## 可选本地对话
+
+构建后运行 `npm ci --prefix dist/Inference`，再将兼容的自备 Qwen3.5 文本权重放在 `dist/Inference/qwen35.gguf`。保持 node.exe 可从 PATH 找到。推理进程优先 Vulkan，失败时尝试 CPU。未安装权重时仍可进行手动建模和电路仿真。
+
+## 数据边界
+
+工程只纳入精选算例。实测数据、断点和厂商模型分别存放在根目录的 measurements、checkpoints 和 models 中，这些路径已忽略。不要提交本机 WebView2 数据目录、模型权重或含厂商库正文的导出网表。仓库里的 LM741 按钮从本机读取模型，需核对管脚顺序。

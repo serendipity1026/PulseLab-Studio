@@ -1,0 +1,99 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pulse Lab · 负载突变实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1320px;background:#090f16;color:#edf5fd;font:14px "Microsoft YaHei",sans-serif;padding:25px 4%}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #293542;padding-bottom:18px}strong{letter-spacing:2px;font-size:17px}b,output{color:#54e8c0}small,summary,label,footer{color:#95aabd}small{letter-spacing:1px}h1{font-size:clamp(23px,3vw,34px);margin:26px 0 8px}p{color:#acbfcf;line-height:1.8;margin:6px 0 20px}main{display:grid;grid-template-columns:1fr 300px;gap:16px}section,aside,details{background:#111b27;border:1px solid #273543;border-radius:15px;padding:20px;min-width:0}button{background:#1c2a39;color:#dce9f6;border:1px solid #34465a;border-radius:8px;padding:9px 13px;cursor:pointer;font:inherit}button:hover,button.on{border-color:#59ebca;color:#59ebca}button.primary{background:#56e5be;color:#06241d;width:100%;font-weight:bold;padding:13px;margin:14px 0}#metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 12px}em{display:block;font:500 clamp(19px,2.5vw,32px) Consolas;color:#f1f7ff;margin-top:6px}canvas{width:100%;height:315px;display:block;touch-action:pan-y}#read{min-height:24px;font:14px Consolas;color:#63e7c5}input{width:100%;accent-color:#56e5be;margin:10px 0 16px}output{float:right;font:16px Consolas}aside nav{margin-bottom:22px}aside nav button{flex:1}h3{margin:0 0 18px}#report{border-left:3px solid #54e8c0;padding-left:13px;line-height:1.8;color:#c9dbe8;margin-top:12px}details,footer{margin-top:16px;line-height:1.9}summary{cursor:pointer}svg{width:100%;max-width:420px}nav{gap:6px}footer{font-size:12px}@media(max-width:850px){main{grid-template-columns:100%}section,aside{padding:14px}small{letter-spacing:0}canvas{height:270px}}
+</style>
+<header><strong><b>∿</b> PULSE LAB</strong><small>同步 BUCK　 /　100 kHz　 /　48 V → 12 V</small><button onclick="csv()">↓ 导出波形 CSV</button></header>
+<h1>负载突变后，多久能回到 12 V？</h1><p>在 0 μs 切换负载。拖动参数观察振铃，或让程序搜索一组恢复更快的参数。</p>
+<main><section>
+<div class=row><nav><button class=on onclick="view(0)">输出电压</button><button onclick="view(1)">电感电流</button><button onclick="view(2)">PWM 细节</button></nav><small><b>━ 当前</b>　<span style="color:#ffb875">┄ 初始控制</span></small></div>
+<div id=metrics></div><canvas></canvas><div id=read></div><div id=report></div>
+</section><aside><h3>实验条件</h3><nav><button id=up onclick="preset(false)">突加负载</button><button id=down onclick="preset(true)">突卸负载</button></nav><div id=controls></div>
+<button class=primary onclick="tune()">自动整定 · 比较 240 组参数</button>
+<div class=row><button onclick="resetGain()">还原控制参数</button><button onclick="resetAll()">全部重置</button></div></aside></main>
+<details><summary>查看电路、控制方程与整定规则</summary>
+<svg viewBox="0 0 400 115" fill="none" stroke="#62e4c6" stroke-width="2"><path d="M20 35H55L85 20M85 35H120q10 -26 20 0t20 0q10 -26 20 0t20 0H360V50M245 35V60m-16 0h32m-32 8h32m-16 0V98M360 80V98H20V35M105 35V55l-14 23M105 78V98"/><circle cx="360" cy="65" r="15"/><path d="M360 55v19l-5 -6m5 6 5 -6"/><g stroke="none" fill="#d5e7f8"><text x="20" y="20">48 V</text><text x="151" y="19">L</text><text x="270" y="69">C</text><text x="326" y="24">Vout</text><text x="300" y="69">Iload</text></g></svg>
+<p>理想同步半桥，允许反向电流。恒流负载，中心对齐 PWM，每周期起点采样，假定可立即获得负载电流，无计算延迟。各导通段按 L·di/dt = u − v，C·dv/dt = i − Iload 解析求解，u 取 48 或 0 V。初值为周期稳态。</p>
+<p>令 θ = T/√(LC)，v₀ = 48 sin(θ/8)/sin(θ/2)，对应周期平均 12 V 的边界采样值。占空比 d = clip([12 + K(v₀ − v) − R(i − Iload)]/48, 0, 1)。K 为电压反馈增益，R 为电容电流反馈系数。初始控制固定为 K = 1、R = 0.12 Ω。</p>
+<p>每段取 8 等分，观察 −100 至 1500 μs。恢复时间为最后一次越出 12 V ±1% 后的首个采样时间，要求末尾至少持续 100 μs。最大偏差取绝对值，峰值电流取绝对值。网格搜索 K = 0～7.5（步长 0.5），R = 0.1～1.5 Ω（步长 0.1）。评分 = 恢复时间（μs，未恢复计 2000）+ 400 × 最大偏差（V）+ 25 × 超过负载最大值的峰值电流（A），同时保留当前参数作为候选。</p></details>
+<footer>离线计算 · 理想器件模型 · 未计入寄生参数、死区、限流和传感器带宽。结果仅供控制原理实验。</footer>
+<script>
+const $=s=>document.querySelector(s),spec=[['负载阶跃','A',3,16,1,10],['电感 L','μH',20,100,5,40],['电容 C','μF',100,800,25,300],['电压增益 K','',0,8,.1,1],['电流反馈 R','Ω',0,2,.01,.12]]
+$('#controls').innerHTML=spec.map(([n,u,a,b,h,v],i)=>'<label>'+n+'<output></output><input aria-label="'+n+'" type=range min="'+a+'" max="'+b+'" step="'+h+'" value="'+v+'" oninput="refresh()"></label>').join('')
+const inputs=[...document.querySelectorAll('input')],canvas=$('canvas'),ctx=canvas.getContext('2d')
+let mode=0,reverse=false,A,B,hover=null
+function sim(k,r,save=true){
+let [load,L,C]=inputs.map(e=>+e.value),z=Math.sqrt(L/C),w=1/Math.sqrt(L*C),ref=48*Math.sin(1.25*w)/Math.sin(5*w),i=reverse?load:2,v=ref,pts=[],dev=0,peak=0,last=-1,settle=0
+for(let n=-10;n<150;n++){
+let j=(n<0)!==reverse?2:load,d=Math.min(1,Math.max(0,(12+k*(ref-v)-r*(i-j))/48)),t=n*10
+for(let m=0;m<3;m++){
+let u=m===1?48:0,h=(m===1?10*d:5*(1-d))/8,c=Math.cos(w*h),s=Math.sin(w*h)
+if(!h)continue
+for(let p=0;p<8;p++){
+if(save)pts.push([t,v,i,u,d,j])
+if(n>=0){
+dev=Math.max(dev,Math.abs(v-12));peak=Math.max(peak,Math.abs(i))
+if(Math.abs(v-12)>.12){last=t;settle=null}else if(settle===null)settle=t
+}
+let a=v-u,b=z*(i-j)
+v=u+a*c+b*s;i=j+(b*c-a*s)/z;t+=h
+}
+}
+}
+if(settle>1400)settle=null
+return {pts,dev,peak,settle,score:(settle??2000)+400*dev+25*Math.max(0,peak-load)}
+}
+function tune(){
+let best=A.score
+for(let a=0;a<16;a++)for(let b=1;b<=15;b++){
+let q=sim(a/2,b/10,false)
+if(q.score<best){best=q.score;inputs[3].value=a/2;inputs[4].value=b/10}
+}
+refresh(true)
+}
+function preset(x){reverse=x;refresh()}
+function resetGain(){inputs[3].value=1;inputs[4].value=.12;refresh()}
+function resetAll(){inputs.forEach((e,i)=>e.value=spec[i][5]);preset(false);view(0)}
+function view(x){mode=x;hover=null;document.querySelectorAll('section button').forEach((e,i)=>e.classList.toggle('on',i===x));draw()}
+const time=q=>q.settle===null?'未恢复':Math.ceil(q.settle)+' μs'
+function refresh(done=false){
+inputs.forEach((e,i)=>e.previousElementSibling.textContent=(i===0?(reverse?e.value+' → 2':'2 → '+e.value):e.value)+' '+spec[i][1])
+$('label').firstChild.textContent='负载阶跃'
+$('#up').classList.toggle('on',!reverse);$('#down').classList.toggle('on',reverse)
+A=sim(+inputs[3].value,+inputs[4].value);B=sim(1,.12)
+$('#metrics').innerHTML=[['最大偏差',A.dev.toFixed(3)+' V'],['恢复至 ±1%',time(A)],['电感峰值',A.peak.toFixed(2)+' A']].map(([l,v])=>'<div><small>'+l+'</small><em>'+v+'</em></div>').join('')
+let diff=(1-A.dev/B.dev)*100
+$('#report').innerHTML=(done?'<b>整定完成</b>　':'')+'初始控制的最大偏差为 '+B.dev.toFixed(3)+' V，'+(B.settle===null?'在观察期内未恢复':'恢复用时 '+time(B))+'。'+(Math.abs(diff)<.05?'当前偏差与初始值相同。':'当前最大偏差'+(diff>0?'减小':'增加')+' <b>'+Math.abs(diff).toFixed(1)+'%</b>。')
+draw()
+}
+function draw(){
+let W=canvas.clientWidth,H=canvas.clientHeight,D=devicePixelRatio,g=ctx
+canvas.width=W*D;canvas.height=H*D;g.scale(D,D)
+let a=mode===2?-10:-100,b=mode===2?50:1500,f=mode+1,values=[...A.pts,...B.pts].map(p=>p[f]),lo=Math.min(...values),hi=Math.max(...values),pad=(hi-lo)*.12
+if(!mode){lo=Math.min(lo,11.86);hi=Math.max(hi,12.14)}
+lo-=pad;hi+=pad
+let X=t=>52+(W-67)*(t-a)/(b-a),Y=v=>14+(H-52)*(hi-v)/(hi-lo)
+function line(x,y,u,v,c){g.strokeStyle=c;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
+g.font='12px Consolas';g.fillStyle='#8da4bb';g.textAlign='right'
+for(let l=0;l<=5;l++){let v=lo+(hi-lo)*l/5,y=Y(v);line(52,y,W-15,y,'#283747');g.fillText(v.toFixed(mode?1:2),46,y+4)}
+g.textAlign='center'
+for(let t=0;t<=b;t+=mode===2?(W<500?20:10):(W<500?500:250)){
+line(X(t),14,X(t),H-38,t?'#22303f':'#8795aa');g.fillText(t,X(t),H-18)}
+g.fillText('μs',30,H-18)
+if(!mode){g.fillStyle='#50e7bf15';g.fillRect(52,Y(12.12),W-67,Y(11.88)-Y(12.12));line(52,Y(12),W-15,Y(12),'#479986')}
+for(let q of [B,A]){
+g.strokeStyle=q===A?'#54e8c0':'#ffb875';g.setLineDash(q===A?[]:[5,4]);g.lineWidth=q===A?1.9:1.4;g.beginPath();let prev
+for(let p of q.pts){if(p[0]<a-1e-7||p[0]>b+1e-7)continue
+if(mode===2&&prev)g.lineTo(X(p[0]),Y(prev[f]))
+g.lineTo(X(p[0]),Y(p[f]));prev=p}
+g.stroke()}
+let t=hover===null?0:a+(hover-52)/(W-67)*(b-a),p=A.pts.reduce((l,r)=>Math.abs(l[0]-t)<Math.abs(r[0]-t)?l:r)
+if(hover!==null)line(X(p[0]),14,X(p[0]),H-38,'#e4ecff88')
+$('#read').textContent=p[0].toFixed(2)+' μs   ·   '+p[1].toFixed(3)+' V   ·   '+p[2].toFixed(2)+' A   ·   D '+(100*p[4]).toFixed(1)+'%'
+}
+canvas.onpointermove=e=>{hover=Math.min(canvas.clientWidth-15,Math.max(52,e.offsetX));draw()}
+canvas.onpointerleave=()=>{hover=null;draw()}
+window.onresize=draw
+function csv(){
+let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['time_us,Vout_V,IL_A,Vsw_V,duty,Iload_A\n'+A.pts.map(p=>p.join(',')).join('\n')],{type:'text/csv'}));link.download='PulseLab.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)}
+refresh()
+</script></html>

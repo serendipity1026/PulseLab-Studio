@@ -1,0 +1,67 @@
+<div align="center">
+
+# PulseLab Studio · 脉冲实验室
+
+**把电源设计、开关仿真和数字孪生放在同一张实验台上。**
+
+Power electronics simulation and digital twin workbench for Windows
+
+`V44.0`　 `Windows x64`　 `WebView2`　 `ngspice`　 `WebGPU`
+
+[快速开始](#快速开始)　·　[复现实验](docs/experiments.md)　·　[源码导览](docs/development.md)　·　[English](README.en.md)
+
+</div>
+
+![PulseLab Studio 的设计助手，包含降压电源、双向全桥和全工况优化入口](docs/images/studio.png)
+
+## 第一个实验
+
+**48 V 转 12 V，负载从 6 Ω 切换到 3 Ω，三种拓扑的输出有什么不同？**
+
+下图来自同一次对比中的三组仿真。沿虚线看负载变化，随后比较电压跌落和恢复过程。点击 [CSV 数据](examples/bridges.csv) 可以取到绘图使用的采样点。
+
+![DAB、LLC 与 CLLC 在 0.6 ms 负载切换前后的输出电压](docs/images/bridges.svg)
+
+| 拓扑 | 最后 10% 时间均值 | 两档步长均值差 | 相邻窗口漂移 |
+| :--- | ---: | ---: | ---: |
+| DAB | 11.444 V | 0.04184 mV | 0.345 V |
+| LLC | 11.423 V | 0.09055 mV | 0.208 V |
+| CLLC | 11.912 V | 0.00139 mV | 0.191 V |
+
+三组都算到了 1.2 ms。CLLC 在这个时窗里最接近 12 V，但三者仍有漂移。要比较稳态误差，还要延长时窗并检查收敛。
+
+> [!IMPORTANT]
+> 本例采用适配后的 TI 模型和额外的高频阻尼网络。数据来自软件仿真，未经硬件标定。厂商模型需自行提供。详见[算例参数与适用范围](docs/experiments.md)。
+
+## 快速开始
+
+准备 Windows x64、Node.js 22 或更新版本、.NET Framework 4.8 和 WebView2 Runtime。首次构建需要联网下载 npm 包与固定版本的 WebView2 SDK。以下命令在仓库根目录执行。
+
+```powershell
+npm ci --ignore-scripts --omit=optional
+npm run build
+npm test
+npm run desktop
+& .\dist\PulseLab-Studio-44.0.exe
+```
+
+启动后按 **Ctrl + K**，搜索「器件模型」，展开「自动接线」，点击「双级降压缺线示例」和「枚举并仿真」。这个实验无需硬件、AI 权重或厂商模型。也可以直接打开 [45%](examples/canvas/routed.json) 和 [48%](examples/canvas/duty48.json) 两份画布工程，比较误差和纹波。
+
+## 按任务找入口
+
+| 想解决的问题 | 软件入口 | 可以观察的结果 |
+| :--- | :--- | :--- |
+| 初选电源拓扑和参数 | 设计助手、自动设计 | 方案排序、工况边界、损耗与温升估计 |
+| 检查接线和开关波形 | 电路画布、器件模型 | 探头曲线、候选接法、瞬态与步长复核 |
+| 对比隔离变换器 | DAB、LLC、CLLC | 移相、谐振特性、电流与软开关条件 |
+| 让模型跟踪测量数据 | 数字孪生 | 参数辨识、预测误差与回放 |
+| 探索布板和磁材 | PCB、材料装配 | 封装、布线、场分布和微磁断点 |
+| 判断稳定性结论的范围 | 器件模型 → 非平均八管电路 | 储能界、增量收敛条件和[复算证书](examples/energy) |
+
+## 深入使用
+
+- [实验手册](docs/experiments.md)　接线与占空比、TI 模型、百万格微磁及稳定性判读。
+- [开发指南](docs/development.md)　构建流程、桌面自测、本地 Qwen 接入与数据目录。
+- [第三方依赖](THIRD_PARTY.md)　版本、来源和随构建保留的许可文件。
+
+仓库保留源码、锁文件和小型算例。模型权重、厂商库、实测数据、检查点和用户工作区留在本机。

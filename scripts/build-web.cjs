@@ -1,0 +1,45 @@
+const fs = require('node:fs')
+const path = require('node:path')
+const { Script } = require('node:vm')
+const assert = require('node:assert/strict')
+process.chdir(path.resolve(__dirname, '..'))
+const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
+const web = file => read('src/web/' + file)
+const order = JSON.parse(web('order.json'))
+const chunks = order.map(name => web(name + '.js'))
+const assets = {
+  BUCK_HTML: web('buck.html'),
+  BUCK_DECK: read('examples/buck.cir'),
+  CTRL_SOURCE: read('src/controller/ctrl.c'),
+  CTRL_BINARY: fs.readFileSync('src/controller/ctrl.wasm').toString('base64'),
+  NETWORK_SHADER: web('network.wgsl'),
+  LARGE_SHADER: web('large.wgsl'),
+  SPIN_SHADER: web('spin.wgsl')
+}
+// Preserve the shared lexical scope of the canvas, workbench and worker factories.
+let js = chunks.join('\n')
+for (const [key, value] of Object.entries(assets)) {
+  const token = '__' + key + '__'
+  assert.equal(js.split(token).length, 2, token)
+  js = js.replace(token, () => JSON.stringify(value).replaceAll('<', '\\u003c'))
+}
+new Script(js, {filename: 'PulseLab.js'})
+assert(!/<\/script/i.test(js))
+const html = web('shell.html').replace('<!-- WEB_ENTRY -->', () => '<script>\n' + js + '\n</script>')
+assert(html.includes('const Pro='))
+const write = (file, value) => fs.writeFileSync('dist/' + file, value)
+fs.mkdirSync('dist/Inference', {recursive:true})
+write('PulseLab-44.html', html)
+const engine = read('node_modules/eecircuit-engine/dist/eecircuit-engine.mjs').trim()
+const marker = 'export { o as Simulation };'
+assert(engine.includes(marker), 'Unexpected engine export. Restore package-lock.json and run npm ci.')
+write('engine23.js', 'window.engine23=' + JSON.stringify(engine.replace(marker, 'const Simulation=o;')))
+const pdf = ['pdf', 'pdf.worker'].map(name => read('node_modules/pdfjs-dist/build/' + name + '.min.mjs'))
+write('pdf23.js', 'window.pdfSources23=' + JSON.stringify(pdf))
+for (const name of ['eecircuit-engine', 'pdfjs-dist']) {
+  fs.copyFileSync('node_modules/' + name + '/LICENSE', 'dist/' + name + '-LICENSE.txt')
+}
+for (const file of ['package.json', 'package-lock.json', 'local.mjs']) {
+  fs.copyFileSync('src/inference/' + file, 'dist/Inference/' + file)
+}
+console.log('Built dist/PulseLab-44.html from', order.length, 'source files.')

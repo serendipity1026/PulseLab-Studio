@@ -1,0 +1,32 @@
+{
+  "p": {
+    "phase": 0.18,
+    "kp": 1e-8,
+    "ki": 0.00001,
+    "leak": 1000,
+    "go": 0.00001,
+    "gon": 20,
+    "vs": 3,
+    "slope": 1,
+    "cgd": 0,
+    "ms": 0.12,
+    "type": 1
+  },
+  "deck": "PulseLab 44 paired energy model\nVbus src 0 48\nRin src bus .1\nCin bus 0 22u\nCo out 0 100u\nRload out 0 3\nCz z 0 1u\nBz 0 z I=1e-6*(0.00001*(12-v(out))-1000*v(z))\nBphase phi 0 V=max(0,min(1.5,0.18+1e-8*(12-v(out))+v(z)))\nLr pa av 12u\nRr av ct .12\nLm ma ai 90u\nRm ai pb .08\nEx ma pb sx ret 3\nFx sx ret Ex -3\nCr ct ma 211n\nRcr ct ma 1meg\nRx sx ac .025\nBupah upah pa V=5*(1+tanh(12*(1*sin(628318.5307179586*time)-0.05)))\nRgpah upah gpah 2\nCgspah gpah pa 700p\nCdspah bus pa 200p\nBmospah bus pa I=0.00001*v(bus,pa)+20*3*0.5*(1+tanh((v(gpah,pa)-3)/1))*tanh(v(bus,pa)/3)+40*min(0,v(bus,pa)+0.65)\nBupal upal 0 V=5*(1+tanh(12*(-1*sin(628318.5307179586*time)-0.05)))\nRgpal upal gpal 2\nCgspal gpal 0 700p\nCdspal pa 0 200p\nBmospal pa 0 I=0.00001*v(pa,0)+20*3*0.5*(1+tanh((v(gpal,0)-3)/1))*tanh(v(pa,0)/3)+40*min(0,v(pa,0)+0.65)\nBupbh upbh pb V=5*(1+tanh(12*(-1*sin(628318.5307179586*time)-0.05)))\nRgpbh upbh gpbh 2\nCgspbh gpbh pb 700p\nCdspbh bus pb 200p\nBmospbh bus pb I=0.00001*v(bus,pb)+20*3*0.5*(1+tanh((v(gpbh,pb)-3)/1))*tanh(v(bus,pb)/3)+40*min(0,v(bus,pb)+0.65)\nBupbl upbl 0 V=5*(1+tanh(12*(1*sin(628318.5307179586*time)-0.05)))\nRgpbl upbl gpbl 2\nCgspbl gpbl 0 700p\nCdspbl pb 0 200p\nBmospbl pb 0 I=0.00001*v(pb,0)+20*3*0.5*(1+tanh((v(gpbl,0)-3)/1))*tanh(v(pb,0)/3)+40*min(0,v(pb,0)+0.65)\nBuach uach ac V=5*(1+tanh(12*(1*sin(628318.5307179586*time-v(phi))-0.05)))\nRgach uach gach 2\nCgsach gach ac 700p\nCdsach out ac 200p\nBmosach out ac I=0.00001*v(out,ac)+20*3*0.5*(1+tanh((v(gach,ac)-3)/1))*tanh(v(out,ac)/3)+40*min(0,v(out,ac)+0.65)\nBuacl uacl 0 V=5*(1+tanh(12*(-1*sin(628318.5307179586*time-v(phi))-0.05)))\nRgacl uacl gacl 2\nCgsacl gacl 0 700p\nCdsacl ac 0 200p\nBmosacl ac 0 I=0.00001*v(ac,0)+20*3*0.5*(1+tanh((v(gacl,0)-3)/1))*tanh(v(ac,0)/3)+40*min(0,v(ac,0)+0.65)\nBureth ureth ret V=5*(1+tanh(12*(-1*sin(628318.5307179586*time-v(phi))-0.05)))\nRgreth ureth greth 2\nCgsreth greth ret 700p\nCdsreth out ret 200p\nBmosreth out ret I=0.00001*v(out,ret)+20*3*0.5*(1+tanh((v(greth,ret)-3)/1))*tanh(v(out,ret)/3)+40*min(0,v(out,ret)+0.65)\nBuretl uretl 0 V=5*(1+tanh(12*(1*sin(628318.5307179586*time-v(phi))-0.05)))\nRgretl uretl gretl 2\nCgsretl gretl 0 700p\nCdsretl ret 0 200p\nBmosretl ret 0 I=0.00001*v(ret,0)+20*3*0.5*(1+tanh((v(gretl,0)-3)/1))*tanh(v(ret,0)/3)+40*min(0,v(ret,0)+0.65)\n.options method=gear reltol=.0002 bypass=0 itl4=250\n.save v(out) v(z) v(phi) v(pa) i(Lr)\n.tran 10n 0.12m 0 10n uic\n.end\n",
+  "contraction": true,
+  "fractions": {
+    "mu": "5000000000000/30000000003",
+    "source": "117200000011744/10000000001",
+    "W": "180000001/1",
+    "Z": "51840000293/5",
+    "gm": "30/1",
+    "gate": "180000003/8",
+    "vo": "99766719998689/300000000000000",
+    "integ": "2592000014900/1",
+    "alpha": "2000/1899",
+    "bound": "13910175001393866/1250000000125",
+    "beta": "2000/1899"
+  },
+  "energyLimit": 11128.140000002279,
+  "note": "dE/dt <= source - alpha E. beta only when strict incremental dissipation holds. Fixed drive clock, constant reference and load."
+}
