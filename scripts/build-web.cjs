@@ -8,6 +8,8 @@ const web = file => read('src/web/' + file)
 const order = JSON.parse(web('order.json'))
 const chunks = order.map(name => web(name + '.js'))
 const assets = {
+  DECK50: read('examples/rc50.cir'),
+  REFERENCE50: read('examples/rc50.json'),
   BUCK_HTML: web('buck.html'),
   BUCK_DECK: read('examples/buck.cir'),
   CTRL_SOURCE: read('src/controller/ctrl.c'),
@@ -30,7 +32,7 @@ assert(html.includes('const Pro='))
 const write = (file, value) => fs.writeFileSync('dist/' + file, value)
 fs.mkdirSync('dist/Inference', {recursive:true})
 const release=require('./manual.cjs')
-write('PulseLab-44.html', html.replaceAll('44.0',release.label).replace('<b>'+release.label+'</b>', '<b title="'+release.label+'">'+release.version+'</b>'))
+write('PulseLab-50.html', html.replaceAll('PulseLab Studio 44.0','PulseLab Studio '+release.label).replace('PulseLab <b>44.0</b>','PulseLab <b>'+release.label+'</b>').replace('id=ver>44.0','id=ver>'+release.label).replace('<b>'+release.label+'</b>', '<b title="'+release.label+'">'+release.version+'</b>'))
 const engine = read('node_modules/eecircuit-engine/dist/eecircuit-engine.mjs').trim()
 const marker = 'export { o as Simulation };'
 assert(engine.includes(marker), 'Unexpected engine export. Restore package-lock.json and run npm ci.')
@@ -43,4 +45,4 @@ for (const name of ['eecircuit-engine', 'pdfjs-dist']) {
 for (const file of ['package.json', 'package-lock.json', 'local.mjs']) {
   fs.copyFileSync('src/inference/' + file, 'dist/Inference/' + file)
 }
-console.log('Built dist/PulseLab-44.html from', order.length, 'source files.')
+console.log('Built dist/PulseLab-50.html from', order.length, 'source files.')

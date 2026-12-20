@@ -70,6 +70,7 @@ btn('tran44',async()=>{
 })
 
 
+initLab50()
 return {show,open,spectrum,compare,auto23}
 })()
 choose(9);if(/^#plus\d+$/.test(location.hash))Pro.open(+location.hash.slice(5))

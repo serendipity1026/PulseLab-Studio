@@ -14,7 +14,7 @@ function check(o){
  if(o.m===1&&low<=o.vo)throw Error('最低输入电压不高于目标输出，Buck 无法全程降压。可改选升降压结构。')
  if(o.m===2&&high>=o.vo)throw Error('最高输入电压不低于目标输出，Boost 无法全程升压。')
  if(o.m===0&&(low<100||high>800||o.vo<10))throw Error('DAB 仿真台要求输入范围 100～800 V，副边不低于 10 V。')
- if(o.m>=6&&(low<100||high>800||o.vo**2/o.power<2||o.vo**2/o.power*100/o.light>80))throw Error('谐振台要求输入 100～800 V，全部工况负载在 2～80 Ω。请调整功率或最低负载。')
+ if(o.m>=6&&(low<100||high>800||o.vo**2/o.power<(o.lab50 ? 0.5 : 2)||o.vo**2/o.power*100/o.light>80))throw Error('谐振台要求输入 100～800 V，负载超出范围，V50 实验室允许 0.5～80 Ω，原设计面板为 2～80 Ω。请调整功率或最低负载。')
  if(o.m>0&&o.m<6&&(o.vo**2/o.power<.5||o.vo**2/o.power*100/o.light>100))throw Error('工作台负载范围为 0.5～100 Ω，请调整功率、输出或最低负载比例。')
 }
 function conditions(o){

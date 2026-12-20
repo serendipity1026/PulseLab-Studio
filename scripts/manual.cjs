@@ -3,7 +3,7 @@ const read=f=>fs.readFileSync(f,'utf8').replace(/\r\n/g,'\n')
 const version=require('../package.json').version
 const parts=require('../src/web/order.json')
 const hash=crypto.createHash('sha256')
-for(const dir of ['src/web','src/desktop','src/controller','src/inference','scripts','assets','docs','tests','.']){
+for(const dir of ['src/web','src/desktop','src/controller','src/inference','scripts','assets','docs','tests','examples','.']){
  for(const file of fs.readdirSync(dir).sort()){
   if(dir==='.'&&!['package.json','package-lock.json'].includes(file))continue
   const f=dir+'/'+file

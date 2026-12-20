@@ -386,8 +386,8 @@ async function gain35(gpu){
 btn('gpu34',()=>gain35(true));btn('cpu34',()=>gain35(false))
 render(19,panel('常用工具 · 拖动调整顺序',div('quick35')+line(button('reset35','重置布局'),button('style35','主题和停靠位置'),button('restore35','恢复最近备份'),button('history35','查看操作记录'))+note('Ctrl + K 查找工具。拖动各页的卡片标题调整顺序，双击折叠。独立窗口可移到第二块屏幕。重要设计请在工程管理导出。')+div('hist35'))+
 panel('快速开始',note('先打开自主实验，输入 24 V 转 12 V、60 W，点击开始实验。选中方案后载入画布，运行仿真，再到数值验证。')+note('双脉冲、磁场、电热和虚拟仪器使用各自的参数。跨页传值请使用指定按钮。设备群使用合成数据。')+line(button('jump26','自主实验',true),button('jump25','当前画布'),button('jump34','验证结果'))))
-let order35=Array.from({length:27},(_,i)=>i),drag35,history35=[]
-try{let a=JSON.parse(localStorage.order35);if(a.length===27&&order35.every(i=>a.includes(i)))order35=a}catch{}
+let order35=Array.from({length:28},(_,i)=>i),drag35,history35=[]
+try{let a=JSON.parse(localStorage.order35);if(a.length===28&&order35.every(i=>a.includes(i)))order35=a}catch{}
 function quick35(){
  el('quick35').innerHTML=line(...order35.map(i=>button('jumpTo'+i,(16+i)+'　'+names23[i])))
  for(let i of order35){

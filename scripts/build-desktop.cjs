@@ -5,7 +5,7 @@ const { createHash } = require('node:crypto')
 const assert = require('node:assert/strict')
 process.chdir(path.resolve(__dirname, '..'))
 assert.equal(process.platform, 'win32', 'The desktop host targets Windows x64.')
-assert(fs.existsSync('dist/PulseLab-44.html'), 'Run npm run build first.')
+assert(fs.existsSync('dist/PulseLab-50.html'), 'Run npm run build first.')
 const version = '1.0.2365.46'
 const hash = '1b0146d842344b8462520fb38ad8eff46e52031c19b955376c227bec619faefd'
 const url = 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/' + version +
@@ -34,7 +34,7 @@ source[app]=path.resolve('.cache/App.cs')
 fs.writeFileSync(source[app],host)
 run('Microsoft.NET/Framework64/v4.0.30319/csc.exe', [
   '/nologo','/codepage:65001','/target:winexe','/platform:x64','/win32icon:'+path.resolve('assets/PulseLab.ico'),
-  '/out:'+path.resolve('dist/PulseLab-Studio-44.0.exe'),'/reference:System.Web.Extensions.dll',
+  '/out:'+path.resolve('dist/PulseLab-Studio-50.0.exe'),'/reference:System.Web.Extensions.dll',
   ...files.slice(0,2).map(f=>'/reference:'+path.resolve('dist',path.basename(f))),...source
 ])
-console.log('Built dist/PulseLab-Studio-44.0.exe')
+console.log('Built dist/PulseLab-Studio-50.0.exe')

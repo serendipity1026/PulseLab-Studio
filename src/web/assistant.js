@@ -608,6 +608,7 @@ async function send(text,direct=false,manual=null){
  if(!document.getElementById('pilot').hidden){document.getElementById('pilot').classList.add('inChat');window.scrollTo(0,0)}
  let done=false
  try{
+ if(/一键实验|完整实验|全流程实验/.test(input)){Pro.open(27);document.getElementById('x_brief50').value=input;document.getElementById('x_parse50').click();return}
  if(/自主实验|自主优化/.test(input)){Pro.open(10);document.getElementById("x_intent").value=input;return}
  if(/比较拓扑|比选拓扑|拓扑比选|对比拓扑|跨拓扑|选最优拓扑/.test(input)){Pro.compare(input);return}
  let spec=input

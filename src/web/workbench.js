@@ -2,7 +2,7 @@ const baseline23=__BUCK_DECK__;
 const cSource=__CTRL_SOURCE__,cBinary=__CTRL_BINARY__;const Pro=(()=>{
  const root=document.getElementById('plus23'),el=k=>document.getElementById('x_'+k),val=k=>el(k).value,num=k=>{let a=el(k);if(!a.checkValidity()||!Number.isFinite(a.valueAsNumber))throw Error('请核对 '+a.title);return a.valueAsNumber}
  const fmt=(x,n=5)=>Number.isFinite(x)?String(+x.toPrecision(n)):'—',esc=v=>String(v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
- const names23=['SPICE 验证','示波器','控制设计','磁件选型','拓扑比选','孪生实验','代码生成','工程管理','双脉冲','原理图','自主实验','磁场分析','PCB / EMI','电热联合','数字控制','虚拟仪器','设备群','器件库','数值验证','工作空间','器件模型','三维电磁','PCB 设计','GPU 瞬态','材料装配','辐射方向图','S 参数']
+ const names23=['SPICE 验证','示波器','控制设计','磁件选型','拓扑比选','孪生实验','代码生成','工程管理','双脉冲','原理图','自主实验','磁场分析','PCB / EMI','电热联合','数字控制','虚拟仪器','设备群','器件库','数值验证','工作空间','器件模型','三维电磁','PCB 设计','GPU 瞬态','材料装配','辐射方向图','S 参数','一键实验室']
  const button=(id,s,hot=false)=>'<button id="x_'+id+'" class="'+(hot?'main':'')+'">'+s+'</button>',btn=(k,f)=>el(k).onclick=async()=>{try{await f()}catch(e){notice(e.message,true)}}
  const field=(k,title,v,min=0,max=1e9,step='any')=>'<label>'+title+'<input title="'+title+'" id="x_'+k+'" type=number value="'+v+'" min="'+min+'" max="'+max+'" step="'+step+'" required></label>'
  const pick=(k,title,opts)=>'<label>'+title+'<select id="x_'+k+'">'+opts.map((s,i)=>'<option value="'+i+'">'+esc(s)+'</option>').join('')+'</select></label>'
@@ -13,7 +13,7 @@ const cSource=__CTRL_SOURCE__,cBinary=__CTRL_BINARY__;const Pro=(()=>{
  const csv=(name,cols,rows)=>save(name+'.csv','\uFEFF'+[cols,...rows].map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')
  const palette=['#6de6ce','#ffbf77','#8bb9ff','#cdabff','#ff969c','#a6e77e']
  const notice=(s,bad=false)=>{el('notice').textContent=s;el('notice').className=bad?'xbad':'xok'}
- let tab=24,task,revision=0
+ let tab=27,task,revision=0
  function stop(){revision++;if(task)task();task=null;el('cancel').hidden=true}
  function work(src,payload,progress,timeout=180000){
  return new Promise((ok,no)=>{
@@ -60,7 +60,7 @@ const cSource=__CTRL_SOURCE__,cBinary=__CTRL_BINARY__;const Pro=(()=>{
  if(i===1&&!scope)readBoard()
  if(i===7)listProjects()
  }
- function open(i){if(Number.isInteger(i)&&i>=0&&i<27)tab=i;choose(10)}
+ function open(i){if(Number.isInteger(i)&&i>=0&&i<28)tab=i;choose(10)}
  names23.forEach((v,i)=>btn('tab'+i,()=>show(i)))
  btn('cancel',stop);btn('pop',()=>{if(window.chrome?.webview)window.chrome.webview.postMessage('pluswin:'+tab);else window.open(location.pathname+'#plus'+tab,'_blank')})
  btn('pdf',()=>{if(window.chrome?.webview)window.chrome.webview.postMessage('plusprint');else window.print()})
@@ -672,7 +672,7 @@ flowBtn.onclick=()=>{
  })
  },45)
 }
-const G35=[['电磁与端口',24,25,26],['工程扩展',20,21,22,23],['设计与工程',10,4,9,17,7,19],['仿真与验证',8,0,1,15,18],['磁件与布局',3,11,12,13],['控制与孪生',14,2,6,16,5]]
+const G35=[['V50',27],['电磁与端口',24,25,26],['工程扩展',20,21,22,23],['设计与工程',10,4,9,17,7,19],['仿真与验证',8,0,1,15,18],['磁件与布局',3,11,12,13],['控制与孪生',14,2,6,16,5]]
 el('tabs').insertAdjacentHTML('beforebegin','<div class=hub35>'+G35.map(([title],i)=>button('group'+i,title)).join('')+'<input type=search id=x_search35 placeholder="查找工具 · Ctrl K" list=list35><datalist id=list35>'+names23.map(n=>'<option>'+n+'</option>').join('')+'</datalist></div>')
 function switch35(i){
  G35.forEach(([_,...ids],k)=>{let active=ids.includes(i);el('group'+k).classList.toggle('on',active);ids.forEach((j,o)=>{el('tab'+j).hidden=!active;el('tab'+j).style.order=o})})

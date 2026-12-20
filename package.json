@@ -1,9 +1,10 @@
 {
   "name": "pulselab-studio",
-  "version": "44.1.0",
+  "version": "50.0.0",
   "private": true,
   "description": "Power electronics workbench for Windows",
   "scripts": {
+    "package:offline": "node scripts/package50.cjs",
     "build": "node scripts/build-web.cjs",
     "desktop": "node scripts/build-desktop.cjs",
     "test": "node --test",

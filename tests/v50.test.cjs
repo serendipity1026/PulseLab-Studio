@@ -1,0 +1,59 @@
+const fs=require('node:fs')
+const vm=require('node:vm')
+const assert=require('node:assert/strict')
+const test=require('node:test')
+const read=name=>fs.readFileSync('src/web/'+name+'.js','utf8')
+const tools=vm.runInNewContext(read('studio50')+'\n;({parallel50,order50,assess50,steps50})',{structuredClone})
+test('LTspice RC reference has increasing timestamps and stays within 1 mV',()=>{
+ const a=require('../examples/rc50.json')
+ assert.equal(a.length,518)
+ assert(Math.abs(a.at(-1)[0]-.005)<1e-12)
+ a.forEach(([t,v],i)=>{
+  assert(!i||t>a[i-1][0])
+  assert(Math.abs(v-5*(1-Math.exp(-1000*t)))<.001)
+ })
+})
+test('parallel thermal and electrical scaling leaves baseline intact',()=>{
+ const cfg={sink:2,contact:.5,part:{rjc:1,ron:65,ciss:760,coss:66}}
+ const q=tools.parallel50(cfg,4,.3)
+ assert.equal(q.contact,.125);assert.equal(q.part.ron,16.25);assert.equal(q.part.ciss,3040)
+ assert.equal(q.part.coss,264);assert.equal(cfg.part.ron,65)
+})
+test('unresolved, drifting or missing tests cannot produce a passing result',()=>{
+ const z={rows:[{input:{},heat:{issues:[]},issues:[],dev:0,drift:.1,peak:2}],thermal:{bad:0},risk:.4,bad:0,dynamic:{total:1,runs:[{issues:[]}],bad:0}}
+ assert(tools.assess50(z).ok)
+ for(const risk of [null,NaN,Infinity,1.1])assert(!tools.assess50({...z,risk}).ok)
+ z.dynamic.runs=[];assert(!tools.assess50(z).ok)
+ z.dynamic.runs=[{issues:[]}];z.rows[0].input=null;assert(!tools.assess50(z).ok)
+})
+test('checked scenarios sort ahead of cheaper failed alternatives',()=>{
+ assert(tools.order50({ok:true,cost:2},{ok:false,cost:1})<0)
+})
+const converters=read('converters').split('const $=s=>')[0]
+const dt=vm.runInNewContext(converters+'\n'+read('twin').split('const station=')[0]+'\nDT')
+test('twin detects gaps and refuses duplicate timestamps',()=>{
+ const p=dt.profile(0),sim=dt.simulator(p),e=dt.engine(p)
+ e.ingest(sim(0));e.ingest(sim(5))
+ assert(e.stats().gapCount>0)
+ assert.throws(()=>e.ingest(sim(5)))
+})
+test('training and held-out replay do not leak updates',()=>{
+ const p=dt.profile(0),sim=dt.simulator(p),e=dt.engine(p)
+ for(let i=0;i<300;i++) e.ingest(sim(i,p.cmd,i>=60,i>=150,i===130),i<210)
+ assert.equal(e.rows[209].estimate,e.rows[299].estimate)
+ assert.equal(e.rows[209].res,e.rows[299].res)
+ assert.equal(e.stats().skipped,1)
+ assert(e.stats(90).online<e.stats(90).fixed)
+})
+test('CSV parser rejects invalid telemetry',()=>{
+ assert.throws(()=>dt.parseLine('0,400,96,4,100,30,NaN,20,1,0,10,25',dt.profile(0)))
+})
+test('two-step audit checks the actual editable canvas',()=>{
+ let response
+ const fn=vm.runInNewContext(read('network').split('function physical(')[0]+'\n'+tools.steps50.toString()+'\nsteps50',{postMessage:x=>response=x})
+ const d=require('../examples/canvas/routed.json')
+ fn({data:{...d,steps:6000}})
+ assert(!response.err,response.err)
+ assert.equal(response.data[1][0],12000)
+ assert(Number.isFinite(response.diff))
+})

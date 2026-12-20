@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
 class Studio {
- static string root=AppDomain.CurrentDomain.BaseDirectory, page=Path.Combine(root,"PulseLab-44.html");
+ static string root=AppDomain.CurrentDomain.BaseDirectory, page=Path.Combine(root,"PulseLab-50.html");
  static string lib=root;
  static int sub=-1;static bool test; static string stage;
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
@@ -19,7 +19,7 @@ class Studio {
  }
  [STAThread] static void Main(string[] args){
  test=args.Length>0&&args[0]=="--test";stage=args.Length>1?args[1]:"";
- if(args.Length==2&&args[0]=="--view"){int j;if(int.TryParse(args[1],out j)&&j>=0&&j<27)sub=j;}SetProcessDPIAware();Application.EnableVisualStyles();
+ if(args.Length==2&&args[0]=="--view"){int j;if(int.TryParse(args[1],out j)&&j>=0&&j<28)sub=j;}SetProcessDPIAware();Application.EnableVisualStyles();
  AppDomain.CurrentDomain.AssemblyResolve+=(s,e)=>{
  var name=new System.Reflection.AssemblyName(e.Name).Name;
  if(name=="Microsoft.Web.WebView2.Core"||name=="Microsoft.Web.WebView2.WinForms")return System.Reflection.Assembly.LoadFrom(Path.Combine(lib,name+".dll"));
@@ -47,7 +47,7 @@ class Studio {
   if(args.Source!=new Uri(page).AbsoluteUri)return;
   string action=args.TryGetWebMessageAsString();
   if(action=="manual"){Process.Start(Path.Combine(root,"Manual.html"));return;}
-  window.BeginInvoke(new Action(()=>{if(action.StartsWith("pluswin:")){int j;if(int.TryParse(action.Substring(8),out j)&&j>=0&&j<27)Process.Start(Application.ExecutablePath,"--view "+j);}else if(action=="plusprint")core.ShowPrintUI();else if(action.StartsWith("chat:"))chat.Handle(action.Substring(5));else if(action.StartsWith("bench:"))loop.Handle(action);else if(action.StartsWith("dt:"))telemetry.Handle(action);else window.Command(action);}));
+  window.BeginInvoke(new Action(()=>{if(action.StartsWith("pluswin:")){int j;if(int.TryParse(action.Substring(8),out j)&&j>=0&&j<28)Process.Start(Application.ExecutablePath,"--view "+j);}else if(action=="plusprint")core.ShowPrintUI();else if(action.StartsWith("chat:"))chat.Handle(action.Substring(5));else if(action.StartsWith("bench:"))loop.Handle(action);else if(action.StartsWith("dt:"))telemetry.Handle(action);else window.Command(action);}));
  };
  window.Resize+=(sender,args)=>{if(!window.IsDisposed&&!view.IsDisposed)core.PostWebMessageAsString(window.WindowState==FormWindowState.Maximized?"restore":"expand");};
  await core.AddScriptToExecuteOnDocumentCreatedAsync("window.studioDesktop=true");
@@ -75,6 +75,21 @@ class Studio {
  File.WriteAllText(Path.Combine(root,"Native44.txt"),msg);
  using(var stream=File.Create(Path.Combine(root,"GPU44.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);
  Environment.Exit(msg.Split(new string[]{"5/5"},StringSplitOptions.None).Length==9?0:91);}
+ if(stage=="v50"){
+ await core.ExecuteScriptAsync("document.getElementById('start50').click();document.getElementById('x_nav501').click();document.getElementById('x_rc50').click()");
+ for(int j=0;j<160;j++){
+ await System.Threading.Tasks.Task.Delay(200);
+ if(await core.ExecuteScriptAsync("document.getElementById('x_tab50').textContent.split('通过').length===4")=="true")break;
+ if(j==159){Environment.Exit(81);return;}}
+ await core.ExecuteScriptAsync("document.getElementById('x_nav502').click();document.getElementById('x_fake50').click()");
+ if(await core.ExecuteScriptAsync("document.getElementById('x_scores50').textContent.includes('300/300')")!="true"){Environment.Exit(82);return;}
+ await core.ExecuteScriptAsync("document.getElementById('x_nav500').click();document.getElementById('x_small50').click();document.getElementById('x_go50').click()");
+ await System.Threading.Tasks.Task.Delay(500);
+ await core.ExecuteScriptAsync("document.getElementById('x_stop50').click()");
+ await System.Threading.Tasks.Task.Delay(600);
+ if(await core.ExecuteScriptAsync("!document.getElementById('x_go50').disabled && document.getElementById('x_state50').textContent.includes('暂停')")!="true"){Environment.Exit(83);return;}
+ Environment.Exit(0);return;
+}
  if(stage=="v44"){
  await core.ExecuteScriptAsync("Pro.open(20);document.getElementById('x_weak44').click();document.getElementById('x_example44').click();document.getElementById('x_search44').click()");
  for(int i=0;i<360;i++){
@@ -121,7 +136,7 @@ if(await core.ExecuteScriptAsync("document.getElementById('x_farInfo').innerText
 Environment.Exit(88);return;
 }
 
-if(stage=="lab"){await core.ExecuteScriptAsync("Pro.open(24)");await System.Threading.Tasks.Task.Delay(800);using(var stream=File.Create(Path.Combine(root,"Lab44.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);Environment.Exit(await core.ExecuteScriptAsync("document.querySelectorAll('#x_tabs button').length===27 && !!document.querySelector('#x_intent')")=="true"?0:72);}if(stage=="plus"){
+if(stage=="lab"){await core.ExecuteScriptAsync("Pro.open(24)");await System.Threading.Tasks.Task.Delay(800);using(var stream=File.Create(Path.Combine(root,"Lab44.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);Environment.Exit(await core.ExecuteScriptAsync("document.querySelectorAll('#x_tabs button').length===28 && !!document.querySelector('#x_intent') && !!document.querySelector('#x_go50')")=="true"?0:72);}if(stage=="plus"){
  await core.ExecuteScriptAsync("Pro.open(0);document.getElementById('x_ngRun').click()");
  for(int i=0;i<100;i++){
  await System.Threading.Tasks.Task.Delay(300);
@@ -154,7 +169,7 @@ if(stage=="lab"){await core.ExecuteScriptAsync("Pro.open(24)");await System.Thre
 }
  if(stage=="style"){
  if(await core.ExecuteScriptAsync("mode===9&&document.getElementById('coil14').width>600&&document.querySelectorAll('#tabs button').length===11")!="true")Environment.Exit(42);
- using(var stream=File.Create(Path.Combine(root,"Studio-44.0.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);
+ using(var stream=File.Create(Path.Combine(root,"Studio-50.0.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);
  await core.ExecuteScriptAsync("document.getElementById('tune14').click()");
  if(await core.ExecuteScriptAsync("document.getElementById('settings14').open")!="true")Environment.Exit(43);
  Environment.Exit(0);
@@ -216,7 +231,7 @@ if(stage=="lab"){await core.ExecuteScriptAsync("Pro.open(24)");await System.Thre
   if(ports!="true")Environment.Exit(10);
   await core.ExecuteScriptAsync("document.getElementById('dio').click();document.getElementById('dtrial').click()");
   await System.Threading.Tasks.Task.Delay(400);
-  using(var stream=File.Create(Path.Combine(root,"Studio-44.0.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);
+  using(var stream=File.Create(Path.Combine(root,"Studio-50.0.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);
   var before=window.Bounds;
   await core.ExecuteScriptAsync("document.getElementById('wMax').click()");
   await System.Threading.Tasks.Task.Delay(400);

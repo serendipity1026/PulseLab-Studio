@@ -6,21 +6,25 @@
 
 Power electronics simulation and digital twin workbench for Windows
 
-`V44.1.0`　 `Windows x64`　 `WebView2`　 `ngspice`　 `WebGPU`
+`V50.0.0`　 `Windows x64`　 `WebView2`　 `ngspice`　 `WebGPU`
 
 [快速开始](#快速开始)　·　[复现实验](docs/experiments.md)　·　[源码导览](docs/development.md)　·　[English](README.en.md)
 
 </div>
 
 <!-- release -->
-**当前构建 44.1.0 · e43a517597** · 27 个工作台入口 · [使用说明书](docs/manual.md)
+**当前构建 50.0.0 · 8c6417b544** · 28 个工作台入口 · [使用说明书](docs/manual.md)
 
-SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪生实验 · 代码生成 · 工程管理 · 双脉冲 · 原理图 · 自主实验 · 磁场分析 · PCB / EMI · 电热联合 · 数字控制 · 虚拟仪器 · 设备群 · 器件库 · 数值验证 · 工作空间 · 器件模型 · 三维电磁 · PCB 设计 · GPU 瞬态 · 材料装配 · 辐射方向图 · S 参数
+SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪生实验 · 代码生成 · 工程管理 · 双脉冲 · 原理图 · 自主实验 · 磁场分析 · PCB / EMI · 电热联合 · 数字控制 · 虚拟仪器 · 设备群 · 器件库 · 数值验证 · 工作空间 · 器件模型 · 三维电磁 · PCB 设计 · GPU 瞬态 · 材料装配 · 辐射方向图 · S 参数 · 一键实验室
 <!-- /release -->
 
 ![PulseLab Studio 的设计助手，包含降压电源、双向全桥和全工况优化入口](docs/images/studio.png)
 
-## 第一个实验
+## V50 一键实验室
+
+从首页进入「一键实验室」，选择「快速体验」或「3 kW 示例」。从拓扑比选、参数修正到画布、初步 BOM、实验报告和孪生回放，均可在无硬件条件下运行。[操作与边界](docs/experiments.md) · [LTspice 参考轨迹](examples/rc50.json)
+
+## V44 历史对比实验
 
 **48 V 转 12 V，负载从 6 Ω 切换到 3 Ω，三种拓扑的输出有什么不同？**
 
@@ -48,7 +52,7 @@ npm ci --ignore-scripts --omit=optional
 npm run build
 npm test
 npm run desktop
-& .\dist\PulseLab-Studio-44.0.exe
+& .\dist\PulseLab-Studio-50.0.exe
 ```
 
 启动后按 **Ctrl + K**，搜索「器件模型」，展开「自动接线」，点击「双级降压缺线示例」和「枚举并仿真」。这个实验无需硬件、AI 权重或厂商模型。也可以直接打开 [45%](examples/canvas/routed.json) 和 [48%](examples/canvas/duty48.json) 两份画布工程，比较误差和纹波。

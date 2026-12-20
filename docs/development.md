@@ -26,14 +26,14 @@ npm test
 npm run desktop
 ```
 
-网页装配脚本按顺序连接源码，嵌入 WGSL、Buck 示例和控制器资产，生成网页及两个依赖脚本。WebView2 SDK 从 NuGet 下载到 `.cache`，验证 SHA-256 后提取三个 DLL。桌面编译无需 Office。运行时保留整个 `dist` 目录。仅预览界面时可用 Edge 打开 `dist/PulseLab-44.html`，串口与本机推理需要桌面端。
+网页装配脚本按顺序连接源码，嵌入 WGSL、Buck 示例和控制器资产，生成网页及两个依赖脚本。WebView2 SDK 从 NuGet 下载到 `.cache`，验证 SHA-256 后提取三个 DLL。桌面编译无需 Office。运行时保留整个 `dist` 目录。仅预览界面时可用 Edge 打开 `dist/PulseLab-50.html`，串口与本机推理需要桌面端。
 
 各 JS 文件按原有共享作用域分段，部分文件是同一闭包的不同段落。语法检查针对装配后的完整脚本。修改 ctrl.c 后应重新编译与之匹配的 ctrl.wasm，保留 reset、tripped 和 step 导出。默认构建使用随库提供的 WASM。
 
 ## 桌面自测
 
 ```powershell
-$p = Start-Process .\dist\PulseLab-Studio-44.0.exe -ArgumentList '--test','v44' -Wait -PassThru
+$p = Start-Process .\dist\PulseLab-Studio-50.0.exe -ArgumentList '--test','v44' -Wait -PassThru
 $p.ExitCode
 ```
 

@@ -1,7 +1,7 @@
 const {execFileSync: exec} = require('node:child_process')
 const env = {...process.env, PULSELAB_SYNC_CHILD:'1', GCM_INTERACTIVE:'never', GIT_TERMINAL_PROMPT:'0'}
 function git(...args) {
-  return exec('git',['-c','http.lowSpeedLimit=1','-c','http.lowSpeedTime=20',...args],{env,encoding:'utf8',timeout:60000}).trim()
+  return exec('git',['-c','http.version=HTTP/1.1','-c','http.lowSpeedLimit=1','-c','http.lowSpeedTime=20',...args],{env,encoding:'utf8',timeout:60000}).trim()
 }
 const repo = 'serendipity1026/PulseLab-Studio'
 const url = 'https://github.com/'+repo+'.git'
@@ -17,7 +17,7 @@ function sync() {
     exec(process.execPath,['--test'],{stdio:'inherit'})
     const files=git('ls-files','-m','-o','--exclude-standard','--','src','scripts','tests','docs','assets','examples','package*.json','*.md','.gitignore','.gitattributes')
     if(files){
-      for(const name of files.split('\n')) check(/\.(ps1|js|cjs|mjs|css|html|cs|c|wgsl|md|json|py|svg|ico|png|wasm)$|^\.git(ignore|attributes)$/i.test(name),'Review file before committing '+name)
+      for(const name of files.split('\n')) check(/\.(cir|ps1|js|cjs|mjs|css|html|cs|c|wgsl|md|json|py|svg|ico|png|wasm)$|^\.git(ignore|attributes)$/i.test(name),'Review file before committing '+name)
       git('add','-A','--','src','scripts','tests','docs','assets','examples','package*.json','*.md','.gitignore','.gitattributes')
       git('commit','-m','Upgrade PulseLab Studio '+require('../package.json').version)
     }

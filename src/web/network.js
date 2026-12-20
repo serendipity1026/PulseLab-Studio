@@ -370,7 +370,7 @@ function circuitTemplate(m,p,tech='N',dead=60){
  let l2=part('L',1180,260,0,[p.L2/n/n,0,0]),c2=part('C',1310,260,0,[p.C2*n*n/1000])
  link(tr,2,l2,0);link(l2,1,c2,0);link(c2,1,a1,0)
  }else link(tr,2,a1,0)
- link(tr,3,a2,0);let out=output(top,0,x+290,90,480,v,100);link(bot,0,out,0)
+ link(tr,3,a2,0);let out=output(top,0,x+290,90,480,v,p.co50||100);link(bot,0,out,0)
  amp(l);amp(lm);gate(a.q)
  }
  return doc

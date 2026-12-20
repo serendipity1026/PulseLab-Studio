@@ -40,7 +40,7 @@ function simulator(p){
  else if(m>=6){
  let key=[cmd,drift,loss].join()
  if(!cache.has(key)){
- let z=tank({...p,Co:100,f,L:l,r},m===7,256)
+ let z=tank({...p,Co:p.co50||100,f,L:l,r},m===7,256)
  if(!z.ok||z.bal>.5||!Number.isFinite(z.p))throw Error('开关模型未通过周期与能量检查，请调整频率或参数。')
  cache.set(key,[z.vo,z.p+z.loss,z.p,z.rms])
  }
