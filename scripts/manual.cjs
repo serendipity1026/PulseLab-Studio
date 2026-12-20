@@ -21,7 +21,7 @@ const buttons=parts.map(name=>{
  return [name,[...new Set([...s.matchAll(/\bbutton\('[^']+',\s*'([^']+)'/g)].map(m=>m[1]))]]
 }).filter(x=>x[1].length)
 const count=buttons.reduce((n,x)=>n+x[1].length,0)
-const manual=['# PulseLab Studio 使用说明书','**'+label+'**','按 Ctrl + K 搜索工具名称。工程工作台包含以下 '+pages.length+' 个入口。','按 F1 可随时打开当前版本说明书。',pages.join('　·　'),read('docs/experiments.md').replace(/^# .*\n+.*\n/,'').trim(),'## 操作索引','以下为从源码提取的固定按钮文字，部分按钮仅在展开对应面板或满足条件后可用。',...buttons.map(([name,items])=>'### '+name+'\n\n'+items.join('　·　'))].join('\n\n')+'\n'
+const manual=['# PulseLab Studio 使用说明书','**'+label+'**','按 Ctrl + K 搜索工具名称。工程工作台包含以下 '+pages.length+' 个入口。','按 F1 可随时打开当前版本说明书。',pages.join('　·　'),read('docs/experiments.md').replace(/^# .*\n+/,'').trim(),'## 操作索引','以下为从源码提取的固定按钮文字，部分按钮仅在展开对应面板或满足条件后可用。',...buttons.map(([name,items])=>'### '+name+'\n\n'+items.join('　·　'))].join('\n\n')+'\n'
 fs.writeFileSync('docs/manual.md',manual)
 for(const f of ['README.md','README.en.md']){
  const en=f.includes('.en.')

@@ -672,7 +672,7 @@ flowBtn.onclick=()=>{
  })
  },45)
 }
-const G35=[['V50',27],['电磁与端口',24,25,26],['工程扩展',20,21,22,23],['设计与工程',10,4,9,17,7,19],['仿真与验证',8,0,1,15,18],['磁件与布局',3,11,12,13],['控制与孪生',14,2,6,16,5]]
+const G35=[['V51',27],['电磁与端口',24,25,26],['工程扩展',20,21,22,23],['设计与工程',10,4,9,17,7,19],['仿真与验证',8,0,1,15,18],['磁件与布局',3,11,12,13],['控制与孪生',14,2,6,16,5]]
 el('tabs').insertAdjacentHTML('beforebegin','<div class=hub35>'+G35.map(([title],i)=>button('group'+i,title)).join('')+'<input type=search id=x_search35 placeholder="查找工具 · Ctrl K" list=list35><datalist id=list35>'+names23.map(n=>'<option>'+n+'</option>').join('')+'</datalist></div>')
 function switch35(i){
  G35.forEach(([_,...ids],k)=>{let active=ids.includes(i);el('group'+k).classList.toggle('on',active);ids.forEach((j,o)=>{el('tab'+j).hidden=!active;el('tab'+j).style.order=o})})

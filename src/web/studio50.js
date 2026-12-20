@@ -23,7 +23,7 @@ function order50(a,b){
 function initLab50(){
  const host=el('page27')
  const area=(k)=>'<div id="x_'+k+'" hidden></div>'
- const lab=['一键设计','交叉验证','孪生回放','实验档案']
+ const lab=['一键设计','交叉验证','孪生回放','实验档案','器件精度','稳定性证明']
  host.innerHTML='<div class="l50"><div class="nav50">'+lab.map((n,i)=>button('nav50'+i,n)).join('')+'</div>'+lab.map((_,i)=>area('zone50'+i)).join('')+'</div>'
  const home=el('zone500')
  home.innerHTML='<section class="banner50"><div><small>01　/　隔离电源实验</small><h2>从规格到可编辑电路</h2><p>先筛选参数，再逐点调整驱动，复核扫压、负载突变与器件温升。</p></div><div>'+button('demo50','3 kW 示例')+button('small50','快速体验')+'</div></section>'+
@@ -41,12 +41,14 @@ function initLab50(){
  const state=s=>el('state50').textContent=s
  const ids='lo50 hi50 vo50 pow50 load50 limit50 mode50 tech50 iter50 goal50 price50 cool50 brief50'.split(' ')
  function view(i){
+  if(!task)notice('')
   lab.forEach((_,k)=>{el('zone50'+k).hidden=i!==k;el('nav50'+k).classList.toggle('main',k===i)})
   if(i===3)archive()
  }
  lab.forEach((_,i)=>btn('nav50'+i,()=>view(i)));view(0)
  const twin=mountTwin50(el('zone502'))
  mountValidation50(el('zone501'))
+ vendor51(el('zone504'));proof51(el('zone505'))
  const shortcut=document.createElement('button')
  shortcut.textContent='一键实验室';shortcut.id='start50'
  shortcut.onclick=()=>{open(27);view(0)}

@@ -2,7 +2,7 @@ $ErrorActionPreference='Stop'
 $desktop=[Environment]::GetFolderPath('DesktopDirectory')
 $project=Split-Path (Split-Path $env:PL_HOME)
 $ws=New-Object -ComObject WScript.Shell
-$exe=Join-Path $env:PL_RELEASE 'PulseLab-Studio-50.0.exe'
+$exe=Join-Path $env:PL_RELEASE 'PulseLab-Studio-51.0.exe'
 $guide=Join-Path $env:PL_RELEASE 'Manual.html'
 foreach($file in @($exe,$guide)){if(!(Test-Path -LiteralPath $file)){throw $file}}
 $links=@((Join-Path $desktop 'PulseLab Studio.lnk'),(Join-Path $project '启动 PulseLab Studio.lnk'),(Join-Path $project 'work\studio\启动 PulseLab Studio.lnk'),(Join-Path $desktop 'PulseLab Studio 使用说明书.lnk'))

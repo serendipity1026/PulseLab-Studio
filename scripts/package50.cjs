@@ -3,7 +3,7 @@ const {execFileSync:exec}=require('node:child_process')
 const {version,id}=require('./manual.cjs')
 const tmp=fs.mkdtempSync('.cache/package-')
 const file='dist/PulseLab-Studio-'+version+'-x64-Setup.exe'
-for(const name of ['PulseLab-Studio-50.0.exe','PulseLab-50.html','Manual.html','engine23.js','pdf23.js','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','eecircuit-engine-LICENSE.txt','pdfjs-dist-LICENSE.txt'])fs.copyFileSync('dist/'+name,tmp+'/'+name)
+for(const name of ['PulseLab-Studio-51.0.exe','PulseLab-51.html','Manual.html','engine23.js','pdf23.js','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','eecircuit-engine-LICENSE.txt','pdfjs-dist-LICENSE.txt'])fs.copyFileSync('dist/'+name,tmp+'/'+name)
 for(const name of ['local.mjs','package.json','package-lock.json']){fs.mkdirSync(tmp+'/Inference',{recursive:true});fs.copyFileSync('dist/Inference/'+name,tmp+'/Inference/'+name)}
 fs.cpSync('examples',tmp+'/examples',{recursive:true})
 fs.copyFileSync('THIRD_PARTY.md',tmp+'/THIRD_PARTY.md')

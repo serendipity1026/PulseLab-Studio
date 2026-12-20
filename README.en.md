@@ -5,12 +5,18 @@
 A Windows workbench for designing power converters, testing switch-level circuits and comparing models with recorded measurements. The desktop interface is in Chinese.
 
 <!-- release -->
-**Build 50.0.0 · 8c6417b544** · 28 tools · [User guide](docs/manual.md)
+**Build 51.0.0 · a22cb3c731** · 28 tools · [User guide](docs/manual.md)
 
 SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪生实验 · 代码生成 · 工程管理 · 双脉冲 · 原理图 · 自主实验 · 磁场分析 · PCB / EMI · 电热联合 · 数字控制 · 虚拟仪器 · 设备群 · 器件库 · 数值验证 · 工作空间 · 器件模型 · 三维电磁 · PCB 设计 · GPU 瞬态 · 材料装配 · 辐射方向图 · S 参数 · 一键实验室
 <!-- /release -->
 
 ![Design workspace](docs/images/studio.png)
+
+## V51 | Verification
+
+Open **一键实验室 → 器件精度** to compare transient responses with nine saved LTspice traces or import an ASCII RAW file. The local source-reference adapter passed isolated switch checks but failed to finish the eight-switch bridge runs. See the [recorded outcomes](examples/evidence51.json).
+
+**稳定性证明** generates three paired netlists and certificates. The global convergence result is restricted to the fixed-phase, ideal-gate square-law benchmark with an active current port. It does not certify manufacturer BSIM models or phase feedback. Run the [independent checker](examples/verify51.py) with Python 3.
 
 ## V50 experiment lab
 
@@ -25,10 +31,10 @@ npm ci --ignore-scripts --omit=optional
 npm run build
 npm test
 npm run desktop
-& .\dist\PulseLab-Studio-50.0.exe
+& .\dist\PulseLab-Studio-51.0.exe
 ```
 
-Keep the contents of `dist` together. The Windows host provides serial access and the optional local inference bridge. The web build alone can be opened as `dist/PulseLab-50.html` for a limited preview.
+Keep the contents of `dist` together. The Windows host provides serial access and the optional local inference bridge. The web build alone can be opened as `dist/PulseLab-51.html` for a limited preview.
 
 ## Start with a two-stage buck converter
 

@@ -1,5 +1,5 @@
 el('page20').insertAdjacentHTML('afterbegin',panel('厂商功率管 · 双桥与开关试验','<details id=x_vendor43><summary>模型映射、附加寄生与收敛检查</summary>'+note('在本页下方厂商模型区读取明文库并选择子电路。按声明顺序填写 D G S，可增加 Kelvin K。附加量只用于模型外部互连，已包含在模型内的量请勿重复叠加。')+
-fields35(pick('side43','八管替换',['保持通用管','全部桥臂','仅原边','仅副边']),'<label>引脚顺序<input type=text id=x_dgs43 value="D G S"></label>', pick('vMode43','TI 电容参考',['浮动支路适配','原电压参考','TI 长时 · 归一化电容表','TI 长时 · 等电荷电容']),['dtV43','八管最大步长 ns',25,.2,25],['ith43','同步整流阈值 A',.65,.01,15],['ld43','漏极 nH',1,0,200],['ls43','共源 nH',.5,0,200],['lg43','栅极 nH',1,0,200],['rw43','互连 mΩ',3,.01,1000],['cc43','外加 Cgd pF',0,0,5000],['bus43','夹具 V',24,1,600],['load43','夹具 Ω',8,.1,10000],['step43','最大步长 ns',.5,.02,5],button('presetDevice43','填入 TI 启动参数'),button('test43','开关与半步复核',true),button('net43','导出夹具'),button('proof43','保存波形和日志'))+div('model43')+div('bench43')+div('traces43')+note('夹具为电阻负载单脉冲。驱动电压、栅阻、温度沿用本页设置。控制器与快速初筛保持原模型，厂商替换在八管模式下生效。')+'</details>'))
+fields35(pick('side43','八管替换',['保持通用管','全部桥臂','仅原边','仅副边']),'<label>引脚顺序<input type=text id=x_dgs43 value="D G S"></label>', pick('vMode43','TI 电容参考',['浮动支路适配','原电压参考','TI 长时 · 归一化电容表','TI 长时 · 等电荷电容','TI · 源极局部参考']),['dtV43','八管最大步长 ns',25,.2,25],['ith43','同步整流阈值 A',.65,.01,15],['ld43','漏极 nH',1,0,200],['ls43','共源 nH',.5,0,200],['lg43','栅极 nH',1,0,200],['rw43','互连 mΩ',3,.01,1000],['cc43','外加 Cgd pF',0,0,5000],['bus43','夹具 V',24,1,600],['load43','夹具 Ω',8,.1,10000],['step43','最大步长 ns',.5,.02,5],button('presetDevice43','填入 TI 启动参数'),button('test43','开关与半步复核',true),button('net43','导出夹具'),button('proof43','保存波形和日志'))+div('model43')+div('bench43')+div('traces43')+note('夹具为电阻负载单脉冲。驱动电压、栅阻、温度沿用本页设置。控制器与快速初筛保持原模型，厂商替换在八管模式下生效。')+'</details>'))
 let benchRecord43
 function part43(){
  let old=current38().name,k=el('model38').value,kind=val('dut38'),pin=val('map38');parse38();el('model38').value=k;el('dut38').value=kind;el('map38').value=pin;if(current38().name!==old)throw Error('模型已变化，请重新选择');let o=current38(),pins=val('dgs43').trim().toUpperCase().split(/[ ,，]+/)
@@ -15,8 +15,10 @@ function part43(){
  return 'B2 6 0 V=pwl(max('+xy[0][0]+',min('+xy.at(-1)[0]+',v(5))),'+xy.flat().join(',')+')'
  })
  }
- if(ti&&+val('vMode43')!==1)src=src.replace(/^c1\s+3\s+7\s+1e-15.*$/gim,'Esense43 9 0 1 2 1\nC1 9 7 1e-12').replace(/-1e15\*v\(6,0\)\*v\(8,0\)/gi,'1e12*v(6,0)*v(8,0)')
- if(ti&&+val('vMode43')>=2)src=stiffen44(src,+val('vMode43'))
+ const local=ti&&+val('vMode43')===4
+ if(local)src=returnPort51(src)
+ else if(ti&&+val('vMode43')!==1)src=src.replace(/^c1\s+3\s+7\s+1e-15.*$/gim,'Esense43 9 0 1 2 1\nC1 9 7 1e-12').replace(/-1e15\*v\(6,0\)\*v\(8,0\)/gi,'1e12*v(6,0)*v(8,0)')
+ if(ti&&[2,3].includes(+val('vMode43')))src=stiffen44(src,+val('vMode43'))
  let desc=o.name+' · '+o.pins.join(' ')+' → '+pins.join(' ')+' · '+hash38.slice(0,12)+(ti?' · PSpice BSIM3 和表函数适配，原文件注释料号与子电路名不一致。当前电容参考见上方选择，浮动模式改用各支路电压求导。':'')
  el('model43').textContent=desc
  function device(id,d,g,s){
@@ -27,7 +29,7 @@ function part43(){
  parts.push('R43'+id+k+' '+h+' '+nodes[k]+' '+r+'m')
  }
  if(c)parts.push('C43'+id+' '+nodes.D+' '+nodes.G+' '+c+'p')
- parts.push('X43'+id+' '+pins.map(k=>nodes[k]).join(' ')+' '+o.name)
+ parts.push('X43'+id+' '+pins.map(k=>nodes[k]).join(' ')+(local?' '+s:'')+' '+o.name)
  return parts.join('\n')
  }
  return {device,desc,src:'.temp '+num('temp38')+'\n'+src}
@@ -105,3 +107,15 @@ btn('presetDevice43',()=>{
  for(let [id,v] of Object.entries({side43:1,level42:0,loss44:0,vMode43:0,dead42:130,rg42:2,vg42:10,temp38:25,dtV43:25,ith43:.65,ld43:1,ls43:.5,lg43:1,rw43:3,cc43:0,ms41:.1,dgs43:'D G S'}))el(id).value=v
  notice('已设八管启动工况 0.1 ms，请运行半步复核。仅测试启动，不能视为稳态。')
 })
+
+// Keep all three PSpice displacement-current probes, but measure relative to
+// the external source return before the added interconnect, not global ground.
+function returnPort51(src){
+ const hits=[0,0,0,0]
+ const result=src.replace(/^(\.subckt\s+csd19536kcs\s+1\s+2\s+3)[ \t]*$/gim,(_,head)=>{hits[0]++;return head+' ref51'})
+ .replace(/^(\.subckt\s+c(?:gs|gd|ds)\s+1\s+2\s+3\s+4)[ \t]*$/gim,(_,head)=>{hits[1]++;return head+' ref51'})
+ .replace(/^(xc(?:gs|gd|ds)\s+\d+\s+\d+\s+1\s+3)\s+(c(?:gs|gd|ds))[ \t]*$/gim,(_,head,tail)=>{hits[2]++;return head+' ref51 '+tail})
+ .replace(/^v1\s+7\s+0\s+DC\s+0\.0V[ \t]*$/gim,()=>{hits[3]++;return 'V1 7 ref51 DC 0'})
+ if(hits.join()!=='1,3,3,3')throw Error('TI 库结构不匹配，拒绝修改参考节点')
+ return result
+}

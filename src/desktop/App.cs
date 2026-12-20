@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Web.WebView2.Core;
 class Studio {
- static string root=AppDomain.CurrentDomain.BaseDirectory, page=Path.Combine(root,"PulseLab-50.html");
+ static string root=AppDomain.CurrentDomain.BaseDirectory, page=Path.Combine(root,"PulseLab-51.html");
  static string lib=root;
  static int sub=-1;static bool test; static string stage;
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
@@ -75,6 +75,15 @@ class Studio {
  File.WriteAllText(Path.Combine(root,"Native44.txt"),msg);
  using(var stream=File.Create(Path.Combine(root,"GPU44.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);
  Environment.Exit(msg.Split(new string[]{"5/5"},StringSplitOptions.None).Length==9?0:91);}
+ if(stage=="v51"){
+ await core.ExecuteScriptAsync("document.getElementById('start50').click();document.getElementById('x_nav504').click()");
+ if(await core.ExecuteScriptAsync("document.getElementById('x_zone504').textContent.includes('9 / 9')")!="true"){Environment.Exit(84);return;}
+ await core.ExecuteScriptAsync("document.getElementById('x_nav505').click();document.getElementById('x_cert51').click();document.getElementById('x_sim51').click()");
+ for(int j=0;j<300;j++){
+ await System.Threading.Tasks.Task.Delay(250);
+ if(await core.ExecuteScriptAsync("document.getElementById('x_law51').textContent.includes('同周期') && document.getElementById('x_traj51').textContent.includes('末端输出差')")=="true"){Environment.Exit(0);return;}}
+ Environment.Exit(85);return;
+}
  if(stage=="v50"){
  await core.ExecuteScriptAsync("document.getElementById('start50').click();document.getElementById('x_nav501').click();document.getElementById('x_rc50').click()");
  for(int j=0;j<160;j++){
@@ -169,7 +178,7 @@ if(stage=="lab"){await core.ExecuteScriptAsync("Pro.open(24)");await System.Thre
 }
  if(stage=="style"){
  if(await core.ExecuteScriptAsync("mode===9&&document.getElementById('coil14').width>600&&document.querySelectorAll('#tabs button').length===11")!="true")Environment.Exit(42);
- using(var stream=File.Create(Path.Combine(root,"Studio-50.0.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);
+ using(var stream=File.Create(Path.Combine(root,"Studio-51.0.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);
  await core.ExecuteScriptAsync("document.getElementById('tune14').click()");
  if(await core.ExecuteScriptAsync("document.getElementById('settings14').open")!="true")Environment.Exit(43);
  Environment.Exit(0);
@@ -231,7 +240,7 @@ if(stage=="lab"){await core.ExecuteScriptAsync("Pro.open(24)");await System.Thre
   if(ports!="true")Environment.Exit(10);
   await core.ExecuteScriptAsync("document.getElementById('dio').click();document.getElementById('dtrial').click()");
   await System.Threading.Tasks.Task.Delay(400);
-  using(var stream=File.Create(Path.Combine(root,"Studio-50.0.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);
+  using(var stream=File.Create(Path.Combine(root,"Studio-51.0.png")))await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);
   var before=window.Bounds;
   await core.ExecuteScriptAsync("document.getElementById('wMax').click()");
   await System.Threading.Tasks.Task.Delay(400);

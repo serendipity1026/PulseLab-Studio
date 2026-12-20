@@ -6,7 +6,7 @@ using System.Windows.Forms;
 using System.Diagnostics;
 class Setup50 {
  static string Version="__BUILD__";
- static string App="PulseLab-Studio-50.0.exe";
+ static string App="PulseLab-Studio-51.0.exe";
  static string Root;
  static void Link(string title,string target){
    dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));

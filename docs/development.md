@@ -15,6 +15,10 @@
 | [src/inference](../src/inference) | 选配的本地推理进程 |
 | [tests](../tests) | Node 内置测试，覆盖模型、接线、控制器和证书 |
 
+## V51 验证资料
+
+在根目录执行 python examples/verify51.py 可按有理数复核三份随附证书。examples/ti-reference.json 只含夹具参数、指纹和抽样数值，examples/evidence51.json 保留失败与回退统计。程序不会自动上传本地模型。重新标定其他文件时应保留其独立来源、负载和温度记录。
+
 ## 构建顺序
 
 在 Windows x64 安装 Node.js 22+ 和 WebView2 Runtime，确认系统能使用 .NET Framework 4.8 的 64 位 C# 编译器、curl.exe 和 tar.exe。在可写目录中运行以下命令。
@@ -26,14 +30,14 @@ npm test
 npm run desktop
 ```
 
-网页装配脚本按顺序连接源码，嵌入 WGSL、Buck 示例和控制器资产，生成网页及两个依赖脚本。WebView2 SDK 从 NuGet 下载到 `.cache`，验证 SHA-256 后提取三个 DLL。桌面编译无需 Office。运行时保留整个 `dist` 目录。仅预览界面时可用 Edge 打开 `dist/PulseLab-50.html`，串口与本机推理需要桌面端。
+网页装配脚本按顺序连接源码，嵌入 WGSL、Buck 示例和控制器资产，生成网页及两个依赖脚本。WebView2 SDK 从 NuGet 下载到 `.cache`，验证 SHA-256 后提取三个 DLL。桌面编译无需 Office。运行时保留整个 `dist` 目录。仅预览界面时可用 Edge 打开 `dist/PulseLab-51.html`，串口与本机推理需要桌面端。
 
 各 JS 文件按原有共享作用域分段，部分文件是同一闭包的不同段落。语法检查针对装配后的完整脚本。修改 ctrl.c 后应重新编译与之匹配的 ctrl.wasm，保留 reset、tripped 和 step 导出。默认构建使用随库提供的 WASM。
 
 ## 桌面自测
 
 ```powershell
-$p = Start-Process .\dist\PulseLab-Studio-50.0.exe -ArgumentList '--test','v44' -Wait -PassThru
+$p = Start-Process .\dist\PulseLab-Studio-51.0.exe -ArgumentList '--test','v44' -Wait -PassThru
 $p.ExitCode
 ```
 

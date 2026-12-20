@@ -1,0 +1,27 @@
+{
+  "schema": "PulseLab-passive-port-51",
+  "p": {
+    "m": 2,
+    "phase": 0.18,
+    "kp": 0.3,
+    "ki": 1200,
+    "leak": 1000,
+    "R": 3,
+    "Cgd": 40,
+    "ms": 0.12
+  },
+  "rates": {
+    "输入电容": 909090.9090909091,
+    "输出与负载": 12666.666666666666,
+    "积分器": 2000,
+    "八组漏源电容": 83333.33333333334,
+    "原边电感": 20000,
+    "励磁支路": 1777.7777777777776,
+    "原边谐振电容": 9.47867298578199,
+    "副边电感": 37500.00000009376,
+    "副边谐振电容": 1.05318588730911
+  },
+  "beta": 1,
+  "deck": "PulseLab 51 passive port CLLC\nVbus src 0 48\nRin src bus 0.1\nCin bus 0 22u\nCo out 0 100u\nRload out 0 3\nCz z 0 1u\nBz 0 z I=1e-6*(1200*(12-v(out))-1000*v(z))\nBport 0 out I=0.3*(12-v(out))+v(z)\nLr pa av 12u\nRr av ct 0.12\nLm ma ai 90u\nRm ai pb 0.08\nEx ma pb sx ret 3\nFx sx ret Ex -3\nCr ct ma 211n\nRcr ct ma 1meg\nL2 sx s1 1.33333333333u\nR2 s1 s2 0.025\nC2 s2 ac 1899n\nRc2 s2 ac 1meg\nBgatepah gpah pa V=5*(1+tanh(12*(1*sin(628318.5307179586*time-0)-0.05)))\nCgspah gpah pa 700p\nCdspah bus pa 200p\nCgdpah gpah bus 40p\nGoffpah bus pa bus pa 10u\nBmospah bus pa I=2*(max(0,(v(gpah,pa)-3))^2-max(0,(v(gpah,pa)-3)-v(bus,pa))^2)+40*min(0,v(bus,pa)+0.65)\nBgatepal gpal 0 V=5*(1+tanh(12*(-1*sin(628318.5307179586*time-0)-0.05)))\nCgspal gpal 0 700p\nCdspal pa 0 200p\nCgdpal gpal pa 40p\nGoffpal pa 0 pa 0 10u\nBmospal pa 0 I=2*(max(0,(v(gpal,0)-3))^2-max(0,(v(gpal,0)-3)-v(pa,0))^2)+40*min(0,v(pa,0)+0.65)\nBgatepbh gpbh pb V=5*(1+tanh(12*(-1*sin(628318.5307179586*time-0)-0.05)))\nCgspbh gpbh pb 700p\nCdspbh bus pb 200p\nCgdpbh gpbh bus 40p\nGoffpbh bus pb bus pb 10u\nBmospbh bus pb I=2*(max(0,(v(gpbh,pb)-3))^2-max(0,(v(gpbh,pb)-3)-v(bus,pb))^2)+40*min(0,v(bus,pb)+0.65)\nBgatepbl gpbl 0 V=5*(1+tanh(12*(1*sin(628318.5307179586*time-0)-0.05)))\nCgspbl gpbl 0 700p\nCdspbl pb 0 200p\nCgdpbl gpbl pb 40p\nGoffpbl pb 0 pb 0 10u\nBmospbl pb 0 I=2*(max(0,(v(gpbl,0)-3))^2-max(0,(v(gpbl,0)-3)-v(pb,0))^2)+40*min(0,v(pb,0)+0.65)\nBgateach gach ac V=5*(1+tanh(12*(1*sin(628318.5307179586*time-0.18)-0.05)))\nCgsach gach ac 700p\nCdsach out ac 200p\nCgdach gach out 40p\nGoffach out ac out ac 10u\nBmosach out ac I=2*(max(0,(v(gach,ac)-3))^2-max(0,(v(gach,ac)-3)-v(out,ac))^2)+40*min(0,v(out,ac)+0.65)\nBgateacl gacl 0 V=5*(1+tanh(12*(-1*sin(628318.5307179586*time-0.18)-0.05)))\nCgsacl gacl 0 700p\nCdsacl ac 0 200p\nCgdacl gacl ac 40p\nGoffacl ac 0 ac 0 10u\nBmosacl ac 0 I=2*(max(0,(v(gacl,0)-3))^2-max(0,(v(gacl,0)-3)-v(ac,0))^2)+40*min(0,v(ac,0)+0.65)\nBgatereth greth ret V=5*(1+tanh(12*(-1*sin(628318.5307179586*time-0.18)-0.05)))\nCgsreth greth ret 700p\nCdsreth out ret 200p\nCgdreth greth out 40p\nGoffreth out ret out ret 10u\nBmosreth out ret I=2*(max(0,(v(greth,ret)-3))^2-max(0,(v(greth,ret)-3)-v(out,ret))^2)+40*min(0,v(out,ret)+0.65)\nBgateretl gretl 0 V=5*(1+tanh(12*(1*sin(628318.5307179586*time-0.18)-0.05)))\nCgsretl gretl 0 700p\nCdsretl ret 0 200p\nCgdretl gretl ret 40p\nGoffretl ret 0 ret 0 10u\nBmosretl ret 0 I=2*(max(0,(v(gretl,0)-3))^2-max(0,(v(gretl,0)-3)-v(ret,0))^2)+40*min(0,v(ret,0)+0.65)\n.options method=gear reltol=0.0001 bypass=0 itl4=250\n.save v(bus) v(out) v(z) i(Lr) i(Lm) v(pa) v(pb) v(ac) v(ret) v(ct,ma) i(L2) v(s2,ac)\n.tran 10n 0.12m 0 5n uic\n.end\n",
+  "scope": "Incremental energy of the prescribed-gate square-law benchmark only. No vendor or phase-PI certification."
+}
