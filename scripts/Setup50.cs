@@ -22,20 +22,57 @@ class Setup {
    Marshal.FreeCoTaskMem(v);return true;
   }catch{return false;}
  }
+ [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+ class ShellLink {}
+ [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+ interface IShellLinkW {
+  void GetPath([Out,MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder path,int count,IntPtr data,uint flags);
+  void GetIDList(out IntPtr id);
+  void SetIDList(IntPtr id);
+  void GetDescription(IntPtr buffer,int count);
+  void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string text);
+  void GetWorkingDirectory(IntPtr buffer,int count);
+  void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string path);
+  void GetArguments(IntPtr buffer,int count);
+  void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string args);
+  void GetHotkey(out short key);
+  void SetHotkey(short key);
+  void GetShowCmd(out int cmd);
+  void SetShowCmd(int cmd);
+  void GetIconLocation(IntPtr path,int count,out int index);
+  void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string path,int index);
+  void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path,int reserved);
+  void Resolve(IntPtr hwnd,uint flags);
+  void SetPath([MarshalAs(UnmanagedType.LPWStr)] string path);
+ }
+ static string ReadTarget(string path){
+  var link=(IShellLinkW)new ShellLink();
+  try{
+   ((System.Runtime.InteropServices.ComTypes.IPersistFile)link).Load(path,0);
+   var value=new System.Text.StringBuilder(1024);
+   link.GetPath(value,value.Capacity,IntPtr.Zero,4);
+   return value.ToString();
+  }finally{Marshal.FinalReleaseComObject(link);}
+ }
  static void Link(string dest,string title,string file,string dir){
-  dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
   string path=Path.Combine(dest,title+".lnk");
   string releases=Directory.GetParent(dir).FullName+Path.DirectorySeparatorChar;
   for(int i=1;File.Exists(path);i++){
-   dynamic existing=shell.CreateShortcut(path);
-   string old=existing.TargetPath;
-   if(!String.IsNullOrEmpty(old)&&old.StartsWith(releases,StringComparison.OrdinalIgnoreCase)&&String.Equals(Path.GetFileName(old),file,StringComparison.OrdinalIgnoreCase))break;
+   string old="";
+   try{old=ReadTarget(path);}catch(COMException){}
+   if(old.StartsWith(releases,StringComparison.OrdinalIgnoreCase)&&String.Equals(Path.GetFileName(old),file,StringComparison.OrdinalIgnoreCase))break;
    path=Path.Combine(dest,title+" ("+i+").lnk");
   }
-  dynamic sc=shell.CreateShortcut(path);
-  sc.TargetPath=Path.Combine(dir,file);sc.WorkingDirectory=dir;sc.Description=title;
-  sc.IconLocation=Path.Combine(dir,App)+",0";sc.Save();
+  string target=Path.Combine(dir,file);
+  var link=(IShellLinkW)new ShellLink();
+  try{
+   link.SetPath(target);link.SetWorkingDirectory(dir);link.SetDescription(title);
+   link.SetIconLocation(Path.Combine(dir,App),0);
+   ((System.Runtime.InteropServices.ComTypes.IPersistFile)link).Save(path,true);
+  }finally{Marshal.FinalReleaseComObject(link);}
+  if(!String.Equals(ReadTarget(path),target,StringComparison.OrdinalIgnoreCase))throw new IOException("快捷方式目标核对失败。");
  }
+
  static void Check(string path,string expected){
   using(var s=File.OpenRead(path))using(var sha=SHA256.Create())
    if(!String.Equals(BitConverter.ToString(sha.ComputeHash(s)).Replace("-",""),expected.Trim(),StringComparison.OrdinalIgnoreCase))throw new Exception("校验失败，请重新获取安装包。 "+Path.GetFileName(path));
@@ -96,7 +133,7 @@ class Setup {
    Application.EnableVisualStyles();
    var form=new Form{Text=Title+"  安装",Font=new Font("Microsoft YaHei UI",10),ClientSize=new Size(610,360),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,StartPosition=FormStartPosition.CenterScreen,BackColor=Color.White,Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath)};
    form.Controls.Add(new Label{Text="  PulseLab Studio     /     V__VERSION__",Font=new Font("Segoe UI",18,FontStyle.Bold),BackColor=Color.FromArgb(15,40,66),ForeColor=Color.White,TextAlign=ContentAlignment.MiddleLeft,Bounds=new Rectangle(0,0,610,76)});
-   form.Controls.Add(new Label{Text="Windows x64   ·   含仿真引擎、示例与详细手册。AI 权重和厂商库需另备。",Bounds=new Rectangle(22,92,565,32)});
+   form.Controls.Add(new Label{Text="Windows x64   ·   含仿真引擎、示例和手册。AI 权重与厂商库需另备。",Bounds=new Rectangle(22,92,565,32)});
    form.Controls.Add(new Label{Text="安装位置    请选择当前用户可写的本地目录",Bounds=new Rectangle(22,132,555,26)});
    var path=new TextBox{Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PulseLab Studio"),Bounds=new Rectangle(23,162,461,34)};
    var browse=new Button{Text="浏览…",Bounds=new Rectangle(494,159,92,33)};

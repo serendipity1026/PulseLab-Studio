@@ -270,7 +270,7 @@ if(stage=="lab"){await core.ExecuteScriptAsync("Pro.open(24)");await System.Thre
  Console.WriteLine(check);
  if(check!="true")Environment.Exit(3);
  }
- var value=await core.ExecuteScriptAsync("document.querySelector('#meter').innerText+' | '+document.querySelector('#tabs .active').innerText");
+ var value=await core.ExecuteScriptAsync("document.querySelector('#meter').innerText+' | '+document.querySelector('#tabs .active').getAttribute('aria-label')");
  Console.WriteLine(value);
  if(!value.Contains("DAB")||!value.Contains("RMS"))Environment.Exit(2);
  if(stage=="frame"){

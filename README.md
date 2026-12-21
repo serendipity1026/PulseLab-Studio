@@ -6,14 +6,14 @@
 
 Power electronics simulation and digital twin workbench for Windows
 
-`V51.0.2`　 `Windows x64`　 `WebView2`　 `ngspice`　 `WebGPU`
+`V51.0.3`　 `Windows x64`　 `WebView2`　 `ngspice`　 `WebGPU`
 
 [快速开始](#快速开始)　·　[复现实验](docs/experiments.md)　·　[源码导览](docs/development.md)　·　[English](README.en.md)
 
 </div>
 
 <!-- release -->
-**当前构建 51.0.2 · 2a9317724b** · 28 个工作台入口 · [使用说明书](docs/manual.md)
+**当前构建 51.0.3 · b92f831b33** · 28 个工作台入口 · [使用说明书](docs/manual.md)
 
 SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪生实验 · 代码生成 · 工程管理 · 双脉冲 · 原理图 · 自主实验 · 磁场分析 · PCB / EMI · 电热联合 · 数字控制 · 虚拟仪器 · 设备群 · 器件库 · 数值验证 · 工作空间 · 器件模型 · 三维电磁 · PCB 设计 · GPU 瞬态 · 材料装配 · 辐射方向图 · S 参数 · 一键实验室
 <!-- /release -->
@@ -29,6 +29,8 @@ SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪
 <!-- /standard-download -->
 
 适用于 Windows 10/11 x64，需要 .NET Framework 4.8 及 WebView2 Runtime。缺少 WebView2 时安装程序可提示联网安装。此标准包不含 Qwen3.5 权重、AI 推理依赖和厂商原始模型。基础设计、仿真及虚拟孪生可使用，AI 对话需单独配置。
+
+**V51.0.3 标准版未签名。** 请核对发布页提供的 ZIP SHA-256。此版本修复英文 Windows 的中文快捷方式创建问题，以及侧栏折叠时的存档自测误报。缺少 WebView2 时请选择“是”联网补齐。
 
 **V51.0.2 修复**　分段验证遵守每帧的学习开关，显示实际参数更新次数。回放进度变化后清除旧结论。一键实验室保留明确指定的开关器件类型和原边峰值，并拦截无法执行的双向拓扑组合。标准包内附 29 页中文 PDF、网页手册和运行时安装引导。
 

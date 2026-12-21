@@ -25,7 +25,8 @@ function bundle(v){
   fs.copyFileSync(installer,dir+'/'+setup)
   fs.copyFileSync('dist/Guide-zh.html',dir+'/Manual.html')
   fs.copyFileSync('dist/UserGuide.pdf',dir+'/UserGuide.pdf')
-  fs.writeFileSync(dir+'/README-zh.txt','PulseLab Studio '+v+'  Windows x64\r\n解压后运行 '+setup+'。需要 .NET Framework 4.8 和 WebView2 Runtime。标准版不含 Qwen 和推理依赖。\r\n')
+  const unsigned=require('./signing.cjs').policy()?'':'（未签名，请核对发布页 SHA-256）'
+  fs.writeFileSync(dir+'/README-zh.txt','PulseLab Studio '+v+unsigned+'  Windows x64\r\n解压后运行 '+setup+'。需要 .NET Framework 4.8 和 WebView2 Runtime。标准版不含 Qwen 和推理依赖。\r\n')
   const files=[setup,'Manual.html','UserGuide.pdf','README-zh.txt']
   fs.writeFileSync(dir+'/SHA256.txt',files.map(n=>sha(dir+'/'+n)+'  '+n).join('\n')+'\n')
   const file=path.resolve(dir,zip)
