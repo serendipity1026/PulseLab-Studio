@@ -44,6 +44,7 @@ function cachedBundle(v,head){
   }
   const hash=sha(file)
   check(hash===fs.readFileSync(receipt,'utf8'),'Cached release was changed')
+  require('./signing.cjs').verifyBundle(file,names(v).setup)
   console.log('Release ZIP',file,hash)
   return {file,size:fs.statSync(file).size,hash}
 }

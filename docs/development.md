@@ -64,3 +64,11 @@ $p.ExitCode
 ## 桌面发布与文档
 
 在已配置 pulselab.installDir 的主工作区运行 npm run desktop。系统按 package.json 版本与源码摘要生成构建编号，刷新中英文 README、docs/manual.md、离线使用说明书和首页截图，并在自测通过后切换桌面快捷方式，再同步指定仓库。按 F1 打开当前版本说明书。新功能的操作步骤和验证结果请维护在 docs/experiments.md，自动索引只覆盖固定按钮。历史实验数据保留原测试版本。安装目录按构建编号分开，运行时沿用原有用户目录和本机权重。已打开的旧窗口请保存后重新启动。
+
+## Windows 代码签名
+
+标准版由桌面构建流程打包。未配置证书时保持未签名并检查包内程序和安装器。正式签名需要 Windows SDK 的 SignTool 和 Windows 信任的代码签名证书。签名身份应属于发布者。
+
+在构建用户的“个人”证书库中接入证书，私钥由 Windows 或硬件提供程序管理。设置环境变量 `PULSELAB_SIGN_THUMBPRINT` 为证书指纹，使用 40 个十六进制字符。SignTool 未加入 PATH 时，将 `PULSELAB_SIGNTOOL` 设为微软签名的 signtool.exe 完整路径。另设 `PULSELAB_REQUIRE_SIGNATURE=1` 可在缺少证书时阻止发布。不要把密钥、令牌、密码或证书文件提交到仓库。
+
+运行 `npm run desktop`。打包时先对主程序副本签名，再生成安装清单，最后签安装程序。正式签名使用 SHA-256 和 DigiCert RFC 3161 时间戳。安装验证时检查解包后的主程序，上传前从实际 ZIP 再次提取安装器核验。已配置签名时，证书、信任链、时间戳或签名验证失败均会中止。测试证书仅限本地实验，正式构建不会调用 LocalTest。更换签名身份后应递增版本，不要重发相同标签。历史版本的签名状态不随配置改变。
