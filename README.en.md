@@ -5,9 +5,9 @@
 A Windows workbench for designing power converters, testing switch-level circuits and comparing models with recorded measurements. The desktop interface is in Chinese.
 
 <!-- standard-download -->
-[Download V51.0.2 for Windows x64](https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.2-standard/PulseLab-Studio-51.0.2-Windows-x64.zip) · [Release notes](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.2-standard)
+[Download V51.0.3 for Windows x64](https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.3-standard/PulseLab-Studio-51.0.3-Windows-x64.zip) · [Release notes](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.3-standard)
 
-Extract the ZIP, then run `PulseLab-Studio-51.0.2-x64-Setup.exe`. The standard edition excludes Qwen weights and inference dependencies.
+Extract the ZIP, then run `PulseLab-Studio-51.0.3-x64-Setup.exe`. The standard edition excludes Qwen weights and inference dependencies.
 <!-- /standard-download -->
 
 **V51.0.3 is unsigned.** Verify the ZIP SHA-256 on the release page. This patch fixes Unicode shortcuts on English Windows and the collapsed-sidebar storage check. Allow the WebView2 download when prompted.
