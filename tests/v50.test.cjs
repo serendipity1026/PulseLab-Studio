@@ -81,3 +81,36 @@ test('Twin CSV rejects misordered fields, inconsistent metadata and repeated tim
  assert.equal(dt.parseCSV(r,p,1,true)[0].raw.join(','),r)
  assert.equal(dt.parseCSV(header+'\n'+r.split(',').slice(0,11).join(','),p)[0].raw[11],null)
 })
+
+test('Held-out twin validation respects frozen frames in DAB, LLC and CLLC',()=>{
+ for(const m of [0,6,7]){
+  const p=dt.profile(m),sim=dt.simulator(p)
+  const rows=Array.from({length:100},(_,i)=>({raw:sim(i,p.cmd,true,false),learn:false}))
+  const frozen=dt.validateSplit(p,rows)
+  assert.equal(frozen.allowed,0)
+  assert.equal(frozen.updates,0)
+  assert.equal(frozen.online,frozen.fixed)
+  for(let i=70;i<100;i++)rows[i].learn=true
+  assert.equal(dt.validateSplit(p,rows).online,frozen.online)
+  rows[2].learn=true
+  const mixed=dt.validateSplit(p,rows)
+  assert.equal(mixed.allowed,1)
+  assert.equal(mixed.split,70)
+  assert.throws(()=>dt.validateSplit(p,rows.slice(0,19)),/20/)
+ }
+})
+const parse50=vm.runInNewContext(read('studio50')+'\n'+read('canvas').split('function parseBrief(original,defaults){')[1].split('\n;(function(){')[0].replace(/^/,'function parseBrief(original,defaults){')+'\n;s=>specification50(parseBrief(s,()=>({light:25,limit:45,range:10,fmin:50,fmax:150})))')
+test('Lab cannot silently replace bidirectional CLLC with DAB',()=>{
+ assert.throws(()=>parse50('400 V 转 48 V，1 kW，双向 CLLC'),/反向/)
+ assert.equal(parse50('400 V 转 48 V，1 kW，双向 DAB').mode50,1)
+ assert.equal(parse50('400 V 转 48 V，1 kW，单侧谐振').mode50,3)
+ assert.equal(parse50('400 V 转 48 V，1 kW，CLLC').mode50,4)
+})
+test('Lab keeps explicit current and transistor choices',()=>{
+ const o=parse50('400 V 转 48 V，3 kW，DAB，IGBT，原边电流 30 A')
+ assert.equal(o.limit50,30)
+ assert.equal(o.tech50,2)
+ assert.equal(o.mode50,2)
+ assert.throws(()=>parse50('400 V 转 48 V，1 kW，Buck'),/一键实验室/)
+})
+

@@ -55,7 +55,9 @@ $p.ExitCode
 
 本机已启用项目级 Git 自动同步。更新源码后运行 `npm run desktop`，它会先重建网页。桌面构建成功后执行测试，自动提交约定目录内的源码变更，核对仓库编号、可见性和推送地址后更新 main。手工提交也会触发本地 post-commit 钩子。新克隆默认不启用。
 
-本机 git 配置 pulselab.publicSync 和 pulselab.standardRelease 均为 true。公开同步仅限 serendipity1026/PulseLab-Studio，仓库编号 1503307889。每次发新版先递增 package.json 和锁文件版本，再运行 npm run desktop。通过测试和安装校验后，脚本推送源码，发布无模型的 Windows x64 标准 ZIP，核对附件摘要和标签后更新中英文下载链接。同版本不会替换已发布的附件，手工提交只同步源码。若上传中断，保持当前版本和提交不变，重新运行 npm run desktop。关闭自动发布安装包可运行 git config --local pulselab.standardRelease false。
+构建标准包还需 PowerShell 7、Microsoft Edge 和 npm ci 安装的 playwright-core。脚本校验微软签名的 WebView2 引导程序，自动截取界面、排版 PDF，验证安装文件及四组桌面测试。编译器和浏览器自动化依赖只在构建端使用。发布重试按提交号复用首次生成的 ZIP 及摘要，避免重复打包导致校验不一致。安装到同一根目录时只更新属于该目录的同名快捷方式。
+
+本机 git 配置 pulselab.publicSync 和 pulselab.standardRelease 均为 true。公开同步仅限 serendipity1026/PulseLab-Studio，仓库编号 1503307889。每次发新版先递增 package.json 和锁文件版本，再运行 npm run desktop。通过测试和安装校验后，脚本推送源码，发布无模型的 Windows x64 标准 ZIP，核对附件摘要和标签后更新中英文下载链接。同版本不会替换已发布的附件，手工提交只同步源码。若上传中断，保持当前版本和提交不变，用 node scripts/sync.cjs release 继续上传已校验的 ZIP。关闭自动发布安装包可运行 git config --local pulselab.standardRelease false。
 
 有暂存变更、需人工检查的文件或远端冲突时先查看 `git status`。已提交但推送失败可运行 `npm run sync`。关闭自动同步用 `git config --local pulselab.autoSync false`。原始开发目录和运行时数据不在同步范围内。
 

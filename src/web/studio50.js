@@ -1,4 +1,15 @@
 // V50 experiment coordinator. The solver and the editable canvas share the same device model.
+function specification50({o,errors,requested,bi,peak,device},range){
+ if(!o||errors.length)throw Error(errors.join(' ')||'请给出输入、输出电压及功率。')
+ if(requested!=null&&![0,6,7].includes(requested))throw Error('一键实验室支持 DAB、LLC 和 CLLC，其他拓扑请转到自动设计。')
+ if(bi&&requested!=null&&requested!==0)throw Error('一键实验室只对 DAB 做反向复算。请改用双向 DAB，或去掉双向要求后只检查正向。')
+ const lo=range?+range[1]:+(o.vin*(1-o.range/100)).toPrecision(12)
+ const hi=range?+range[2]:+(o.vin*(1+o.range/100)).toPrecision(12)
+ if(lo>hi)throw Error('最低输入超过最高输入。')
+ if(!(lo>=100&&hi<=800&&o.vo>=10&&o.vo<=500&&o.power>=1&&o.power<=50000&&o.light>=1&&o.light<=99))throw Error('一键实验室支持输入 100～800 V、输出 10～500 V、功率 1～50000 W、轻载 1～99%。请核对规格。')
+ if(peak!=null&&!(peak>=1&&peak<=500))throw Error('原边峰值需在 1～500 A 之间。')
+ return {lo50:lo,hi50:hi,vo50:o.vo,pow50:o.power,load50:o.light,mode50:bi?1:requested==null?0:({0:2,6:3,7:4})[requested],...(peak==null?{}:{limit50:peak}),...(device?{tech50:'UBQN'.indexOf(device)}:{})}
+}
 function parallel50(cfg,n,sink){
  const c=structuredClone(cfg),p=c.part
  c.sink=sink;c.contact/=n;p.rjc/=n;p.ron/=n;p.ciss*=n;p.coss*=n
@@ -71,12 +82,10 @@ function initLab50(){
   const s=val('brief50').normalize('NFKC'),v=s.match(/([\d.]+)\s*[V伏]?\s*[-~至到–]\s*([\d.]+)\s*[V伏]/i)
   const range=v&&/转|输出|→|另接/.test(s.slice(v.index+v[0].length))?v:null
   const spec=range?s.replace(range[0],(+range[1]+ +range[2])/2+' V'):s
-  const {o,errors}=proTools.parseBrief(spec,proTools.eng.defaults)
-  if(!o||errors.length)throw Error(errors.join(' ')||'请给出输入、输出电压及功率。')
-  if(/buck|boost|反激|正激|flyback|forward|非隔离/i.test(s))throw Error('一键实验室支持 DAB、LLC 和 CLLC，其他拓扑请转到自动设计。')
-  if(range&&+range[1]>+range[2])throw Error('最低输入超过最高输入。')
-  fill({lo50:range?range[1]:+(o.vin*(1-o.range/100)).toPrecision(12),hi50:range?range[2]:+(o.vin*(1+o.range/100)).toPrecision(12),vo50:o.vo,pow50:o.power,load50:o.light,mode50:/双向/.test(s)?1:/CLLC/i.test(s)?4:/LLC/i.test(s)?3:/DAB/i.test(s)?2:0})
-  state('已提取，请核对范围与限值后启动。')
+  const parsed=proTools.parseBrief(spec,proTools.eng.defaults)
+  if(/非隔离|不隔离/.test(s))throw Error('一键实验室暂不支持非隔离拓扑。')
+  fill(specification50(parsed,range))
+  state('已提取，请核对拓扑、器件与峰值。未指定的器件和峰值沿用表单设置。')
  })
  function plan(){
   if(dirtyText)throw Error('需求文字已编辑，请先提取参数，或改动数值栏确认使用表单。')

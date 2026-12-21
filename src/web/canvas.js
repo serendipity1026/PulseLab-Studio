@@ -970,7 +970,7 @@ function parseBrief(original,defaults){
  if(neg)fields[1][1]=-u+' V'
  if(/(市电|交流|逆变|vac|acdc|整流)/.test(s))fix=''
  fields.push(['输出电流',num(power/u)+' A'],['拓扑',['DAB','Buck','Boost','反相 Buck-Boost','反激','正激','LLC','CLLC'][m]],['开关频率',o.fmin+(o.fmin===o.fmax?'':'–'+o.fmax)+' kHz'])
- return {o,errors,warnings,assume,fields,rec,fix,tech}
+ return {o,errors,warnings,assume,fields,rec,fix,tech,requested:explicit?m:null,bi,peak:limit,device:/igbt|sic|碳化硅|gan|氮化镓|mosfet|硅管/.test(s)?tech:null}
 }
 ;(function(){
  const el=k=>document.getElementById('p'+k),box=el('text'),out=el('out'),go=el('go')

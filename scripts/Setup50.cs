@@ -4,53 +4,116 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Windows.Forms;
 using System.Diagnostics;
-class Setup50 {
- static string Version="__BUILD__";
- static string App="PulseLab-Studio-51.0.exe";
- static string Root;
- static void Link(string title,string target){
-   dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-   string file=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),title+".lnk");
-   dynamic sc=shell.CreateShortcut(file);
-   sc.TargetPath=target;sc.Arguments="";sc.WorkingDirectory=Path.GetDirectoryName(target);sc.Description=title;
-   sc.IconLocation=Path.Combine(sc.WorkingDirectory,App)+",0";sc.Save();
+using System.Drawing;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+[assembly: AssemblyTitle("PulseLab Studio 安装程序")]
+[assembly: AssemblyProduct("PulseLab Studio")]
+[assembly: AssemblyVersion("__VERSION__.1")]
+class Setup {
+ const string Build="__BUILD__", App="PulseLab-Studio-51.0.exe", Title="PulseLab Studio  __VERSION__";
+ [DllImport("kernel32.dll",CharSet=CharSet.Unicode)] static extern IntPtr LoadLibrary(string path);
+ [DllImport("WebView2Loader.dll",CallingConvention=CallingConvention.StdCall,CharSet=CharSet.Unicode)] static extern int GetAvailableCoreWebView2BrowserVersionString(string folder,out IntPtr version);
+ static bool Runtime(string dir){
+  try{
+   if(LoadLibrary(Path.Combine(dir,"WebView2Loader.dll"))==IntPtr.Zero)return false;
+   IntPtr v;
+   if(GetAvailableCoreWebView2BrowserVersionString(null,out v)!=0||v==IntPtr.Zero)return false;
+   Marshal.FreeCoTaskMem(v);return true;
+  }catch{return false;}
  }
- static void Activate(string folder){
-   if(!File.Exists(Path.Combine(folder,App))||!File.Exists(Path.Combine(folder,"Manual.html")))throw new Exception("未找到完整的程序文件。");
-   Link("PulseLab Studio",Path.Combine(folder,App));Link("PulseLab Studio 使用说明书",Path.Combine(folder,"Manual.html"));
+ static void Link(string dest,string title,string file,string dir){
+  dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+  string path=Path.Combine(dest,title+".lnk");
+  string releases=Directory.GetParent(dir).FullName+Path.DirectorySeparatorChar;
+  for(int i=1;File.Exists(path);i++){
+   dynamic existing=shell.CreateShortcut(path);
+   string old=existing.TargetPath;
+   if(!String.IsNullOrEmpty(old)&&old.StartsWith(releases,StringComparison.OrdinalIgnoreCase)&&String.Equals(Path.GetFileName(old),file,StringComparison.OrdinalIgnoreCase))break;
+   path=Path.Combine(dest,title+" ("+i+").lnk");
+  }
+  dynamic sc=shell.CreateShortcut(path);
+  sc.TargetPath=Path.Combine(dir,file);sc.WorkingDirectory=dir;sc.Description=title;
+  sc.IconLocation=Path.Combine(dir,App)+",0";sc.Save();
+ }
+ static void Check(string path,string expected){
+  using(var s=File.OpenRead(path))using(var sha=SHA256.Create())
+   if(!String.Equals(BitConverter.ToString(sha.ComputeHash(s)).Replace("-",""),expected.Trim(),StringComparison.OrdinalIgnoreCase))throw new Exception("校验失败，请重新获取安装包。 "+Path.GetFileName(path));
+ }
+ static void Extract(string dst){
+  var dir=dst+"-"+Guid.NewGuid().ToString("N");
+  if(Directory.Exists(dst))throw new Exception("此目录已有该版本。请换一个新目录，或直接打开现有版本。");
+  Directory.CreateDirectory(dir);
+  using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("bundle")){
+   using(var sha=SHA256.Create())using(var digest=Assembly.GetExecutingAssembly().GetManifestResourceStream("digest")) { var real=sha.ComputeHash(s); foreach(byte octet in real)if(digest.ReadByte()!=octet)throw new Exception("安装包校验失败。"); }
+   s.Position=0;
+   using(var zip=new ZipArchive(s,ZipArchiveMode.Read)){
+    foreach(var f in zip.Entries){
+     string path=Path.GetFullPath(Path.Combine(dir,f.FullName));
+     if(!path.StartsWith(dir+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new Exception("安装路径异常。");
+     if(f.Name.Length==0)continue;
+     Directory.CreateDirectory(Path.GetDirectoryName(path));f.ExtractToFile(path);
+    }
+   }
+  }
+  foreach(string l in File.ReadAllLines(Path.Combine(dir,"SHA256.txt")))Check(Path.Combine(dir,l.Substring(66)),l.Substring(0,64));
+  File.WriteAllText(Path.Combine(dir,"installed.flag"),Build);
+  Directory.Move(dir,dst);
+ }
+ static void Alert(string s){MessageBox.Show(s,Title,MessageBoxButtons.OK,MessageBoxIcon.Information);}
+ static bool Ask(string s){return MessageBox.Show(s,Title,MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;}
+ static void Install(string root,bool test,bool shortcuts,bool guide){
+  string dest=Path.Combine(root,"releases",Build);
+  Extract(dest);
+  bool ok=Runtime(dest);
+  if(test)File.WriteAllText(Path.Combine(root,"runtime.txt"),ok?"WebView2 detected":"Runtime missing");
+  else if(!ok && Ask("未检测到 WebView2。是否启动随包提供的微软引导程序，联网安装运行时？\n选择否可稍后自行安装。")){
+    try{
+     string boot=Path.Combine(dest,"WebView2","MicrosoftEdgeWebview2Setup.exe");
+     Check(boot,Array.Find(File.ReadAllLines(Path.Combine(dest,"SHA256.txt")),line=>line.EndsWith("MicrosoftEdgeWebview2Setup.exe")).Substring(0,64));
+     using(var proc=Process.Start(new ProcessStartInfo(boot,"/install"){WorkingDirectory=Path.GetDirectoryName(boot)})){proc.WaitForExit();}
+     ok=Runtime(dest);
+    }catch(Exception e){Alert("运行时安装未完成。"+e.Message);}
+  }
+  string note="";
+  if(shortcuts){
+   try{
+    string desk=test?Path.Combine(root,"快捷方式"):Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+    if(String.IsNullOrEmpty(desk))throw new Exception("找不到桌面。");
+    Directory.CreateDirectory(desk);
+    Link(desk,"PulseLab Studio",App,dest);Link(desk,"PulseLab Studio 使用说明书","Manual.html",dest);
+   }catch(Exception e){if(test)throw;note="桌面快捷方式未创建完整，请从下列目录打开程序。\n"+e.Message+"\n";}
+  }
+  if(!test){
+   Alert("程序已安装。\n"+note+dest+(ok?"\n已检测到 WebView2。首次使用请打开「一键实验室」。":"\n启动桌面版前请先安装微软 WebView2 运行时。详见手册第 3 页。"));
+   if(guide)try{Process.Start(Path.Combine(dest,"Manual.html"));}catch{Alert("请手动打开安装目录中的 UserGuide.pdf。");}
+  }
  }
  [STAThread] static int Main(string[] args){
-   bool test=args.Length==2&&args[0]=="--verify";
-   try{
-    using(var dlg=new FolderBrowserDialog()){
-     dlg.Description="选择 PulseLab Studio 安装目录。每个版本单独保存，桌面快捷方式将指向本次安装。";
-     dlg.SelectedPath=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PulseLab");
-     if(!test&&dlg.ShowDialog()!=DialogResult.OK)return 0;
-     Root=Path.GetFullPath(test?args[1]:dlg.SelectedPath);
-    }
-    var folder=Path.Combine(Root,"releases",Version);
-    if(Directory.Exists(folder))throw new Exception("当前版本已经存在。请使用其他目录或打开已安装版本。");
-    var temp=folder+"-"+Guid.NewGuid().ToString("N");
-    Directory.CreateDirectory(temp);
-    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("bundle"))
-    using(var zip=new ZipArchive(stream,ZipArchiveMode.Read)){
-     foreach(var f in zip.Entries){
-      string file=Path.GetFullPath(Path.Combine(temp,f.FullName));
-      if(!file.StartsWith(temp+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new Exception("文件路径异常");
-      if(f.Name.Length==0)continue;
-      Directory.CreateDirectory(Path.GetDirectoryName(file));f.ExtractToFile(file);
-     }
-    }
-    File.WriteAllText(Path.Combine(temp,"installed.flag"),Version);
-    if(!File.Exists(Path.Combine(temp,App)))throw new Exception("缺少主程序");
-    Directory.Move(temp,folder);
-    if(!test){
-     string prev=Path.Combine(Root,"active.txt");
-     if(File.Exists(prev))File.WriteAllText(Path.Combine(Root,"previous.txt"),File.ReadAllText(prev));
-     Activate(folder);File.WriteAllText(prev,folder);
-     MessageBox.Show("安装完成。请从桌面启动 PulseLab Studio。回退时可从 releases 中打开旧版。");
-    }
-    return 0;
-   }catch(Exception ex){if(!test)MessageBox.Show(ex.Message);return 1;}
+  bool test=args.Length==2&&args[0]=="--verify";
+  try{
+   if(test){Install(Path.GetFullPath(args[1]),true,true,false);return 0;}
+   Application.EnableVisualStyles();
+   var form=new Form{Text=Title+"  安装",Font=new Font("Microsoft YaHei UI",10),ClientSize=new Size(610,360),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,StartPosition=FormStartPosition.CenterScreen,BackColor=Color.White,Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath)};
+   form.Controls.Add(new Label{Text="  PulseLab Studio     /     V__VERSION__",Font=new Font("Segoe UI",18,FontStyle.Bold),BackColor=Color.FromArgb(15,40,66),ForeColor=Color.White,TextAlign=ContentAlignment.MiddleLeft,Bounds=new Rectangle(0,0,610,76)});
+   form.Controls.Add(new Label{Text="Windows x64   ·   含仿真引擎、示例与详细手册。AI 权重和厂商库需另备。",Bounds=new Rectangle(22,92,565,32)});
+   form.Controls.Add(new Label{Text="安装位置    请选择当前用户可写的本地目录",Bounds=new Rectangle(22,132,555,26)});
+   var path=new TextBox{Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PulseLab Studio"),Bounds=new Rectangle(23,162,461,34)};
+   var browse=new Button{Text="浏览…",Bounds=new Rectangle(494,159,92,33)};
+   browse.Click+=delegate{using(var d=new FolderBrowserDialog()){d.Description="选择安装根目录";if(d.ShowDialog()==DialogResult.OK)path.Text=d.SelectedPath;}};
+   var links=new CheckBox{Text="创建桌面快捷方式（程序和使用说明书）",Checked=true,Bounds=new Rectangle(23,206,540,28)};
+   var read=new CheckBox{Text="完成后打开使用说明书",Checked=true,Bounds=new Rectangle(23,238,520,28)};
+   var go=new Button{Text="开始安装",BackColor=Color.FromArgb(0,107,106),ForeColor=Color.White,FlatStyle=FlatStyle.Flat,Bounds=new Rectangle(436,292,149,44)};
+   var cancel=new Button{Text="取消",Bounds=new Rectangle(316,292,105,44),DialogResult=DialogResult.Cancel};
+   go.Click+=delegate{
+    try{
+     if(!Path.IsPathRooted(path.Text.Trim())||path.Text.Trim().Length>132||path.Text.Trim().StartsWith(@"\\"))throw new Exception("请选择较短的本地绝对路径。");
+     go.Enabled=false;go.Text="正在校验…";form.Refresh();
+     Install(Path.GetFullPath(path.Text.Trim()),false,links.Checked,read.Checked);form.Close();
+    }catch(Exception e){Alert(e.Message);go.Text="开始安装";go.Enabled=true;}
+   };
+   form.Controls.AddRange(new Control[]{path,browse,links,read,go,cancel});form.CancelButton=cancel;form.AutoScaleMode=AutoScaleMode.Dpi;
+   form.ShowDialog();return 0;
+  }catch(Exception e){if(!test)Alert(e.Message);else Console.Error.WriteLine(e);return 1;}
  }
 }

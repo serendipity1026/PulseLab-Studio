@@ -105,6 +105,18 @@ function engine(p){
  }
  return {ingest,stats,rows,events,event}
 }
+function validateSplit(p,rows){
+ if(rows.length<20)throw Error('至少需要 20 帧才能分段验证。')
+ const e=engine(p),split=Math.floor(.7*rows.length)
+ let allowed=0,updates=0
+ rows.forEach(({raw,learn},i)=>{
+  const use=i<split&&learn===true
+  const z=e.ingest(raw,use)
+  if(use)allowed++
+  if(z.updated||z.ru)updates++
+ })
+ return {split,allowed,updates,...e.stats(rows.length-split)}
+}
 function valid(row,p){
  if(!Array.isArray(row)||row.length!==12||!row.slice(0,11).every(x=>Number.isFinite(x)&&Math.abs(x)<1e10))return false
  let [t,v,o,n,f,a,i,w,r,d,l,temp]=row
@@ -145,7 +157,7 @@ function parseCSV(text,p,min=1,allowBare=false){
   }catch(e){throw Error('第 '+(j+(named?2:1))+' 行：'+e.message)}
  })
 }
-return {engine,simulator,profile,types,fields,parseLine,parseCSV,valid}
+return {engine,validateSplit,simulator,profile,types,fields,parseLine,parseCSV,valid}
 })()
 
 
@@ -283,7 +295,9 @@ function graphs(){
  draw('power',data,[['base','固定',2],['out',source==='sim'?'模拟':'采样',0],['pred','预测',1]],s);draw('aux',data,defs,s)
 }
 function lines(items){return items.map(([n,v])=>'<div class=dline>'+n+'<strong>'+v+'</strong></div>').join('')}
+let checkedFrame=null
 function paint(){
+ if(checkedFrame&&run?.rows.at(-1)!==checkedFrame){checkedFrame=null;validation='';$('held').textContent=''}
  if(!active||legacy||!run)return
  designStatus();dirty=false;let a=run.rows.at(-1),s=run.stats(),age=(performance.now()-last)/1000,stale=stream&&age>Math.max(1,3*p.dt)
  $('pause').textContent=playing?'暂停':queue.length&&seq>=queue.length?'重播':'继续'
@@ -365,10 +379,9 @@ $('transfer').onclick=()=>{
 
 function validate(){
  if(run.rows.length<20){note('至少需要 20 帧才能分段验证。');return ''}
- const e=DT.engine(p),n=run.rows.length,k=Math.floor(.7*n)
- run.rows.forEach((a,i)=>e.ingest(a.raw,i<k))
- const s=e.stats(n-k)
- validation='前 '+k+' 帧校准，后 '+(n-k)+' 帧冻结。验证集 RMSE：固定 '+fmt(s.fixed)+' W，校准后 '+fmt(s.online)+' W。'+(s.online>s.fixed?'此时段校准后误差更大，建议检查工况变化。':'此时段校准未增大误差。')
+ const n=run.rows.length,s=DT.validateSplit(p,run.rows),k=s.split
+ checkedFrame=run.rows.at(-1)
+ validation='前 '+k+' 帧中允许学习 '+s.allowed+' 帧，实际更新 '+s.updates+' 帧。后 '+(n-k)+' 帧冻结。验证集 RMSE：固定 '+fmt(s.fixed)+' W，回放 '+fmt(s.online)+' W。'+(!s.updates?'没有更新参数，不能据此判断校准效果。':s.online>s.fixed?'此时段校准后误差更大，建议检查工况变化。':'此时段校准未增大误差。')
  $('held').textContent=validation
  return validation
 }
@@ -377,7 +390,7 @@ function file(ext,s){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain;charset=utf-8'}));a.download=types[p.m]+'_'+Date.now()+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
 }
 $('template').onclick=()=>{try{
- let f=DT.simulator(p);file('_synthetic.csv',keys+'\n'+Array.from({length:300},(_,i)=>f(i,p.cmd,i>=60&&i<240,i>=150&&i<240).join(',')).join('\n'))
+ let f=DT.simulator(p);file('_synthetic.csv',keys+',model\n'+Array.from({length:300},(_,i)=>[...f(i,p.cmd,i>=60&&i<240,i>=150&&i<240),p.m].join(',')).join('\n'))
 }catch(e){note(e.message)}}
 $('export').onclick=()=>file('_'+source+'.csv',keys+',prediction_W,baseline_W,residual_W,'+(p.m?'power_ratio':'L_uH')+',R_mohm,thermal_C,rejected,learn,model,origin\n'+run.rows.map(a=>[...a.raw,a.pred,a.base,a.err,a.estimate,a.res,a.T,+a.skip,+a.learn,p.m,source].join(',')).join('\n'))
 $('events').onclick=()=>file('_events.csv','\uFEFFt_s,event\n'+run.events.map(a=>a.t+','+a.msg).join('\n'))
@@ -420,7 +433,8 @@ $('file').onchange=async e=>{
  let f=e.target.files[0];e.target.value='';if(!f)return
  try{
  if(f.size>40e6)throw Error('文件不得超过 40 MB')
- let s=(await f.text()).trim()
+ const selected=p,s=(await f.text()).trim()
+ if(p!==selected)throw Error('设备档案已切换，请重新导入。')
  if(s.startsWith('{'))load(JSON.parse(s))
  else{
  let arr=DT.parseCSV(s,p)

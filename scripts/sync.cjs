@@ -31,7 +31,8 @@ function sync() {
   }
   const head=git('rev-parse','HEAD')
   const base=git('rev-parse','origin/main')
-  const standard=mode==='desktop'&&isPublic&&local.includes('pulselab.standardrelease=true')
+  const standard=(mode==='desktop'||mode==='release')&&isPublic&&local.includes('pulselab.standardrelease=true')
+  if(mode==='release')check(standard&&git('status','--porcelain')===''&&require('node:fs').existsSync('.cache/release-'+head+'/PulseLab-Studio-'+require('../package.json').version+'-Windows-x64.zip.sha256'),'No verified release for this commit')
   if(head===base&&!standard)return
   check(git('merge-base',base,head)===base,'Reconcile remote changes before sync')
   const names=git('log','--format=','--name-only',base+'..'+head).split('\n')

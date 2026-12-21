@@ -23,20 +23,37 @@ function bundle(v){
   check(fs.readFileSync(installer+'.sha256','utf8').trim()===sha(installer)+'  '+setup,'Installer checksum mismatch')
   const dir=fs.mkdtempSync('.cache/standard-')
   fs.copyFileSync(installer,dir+'/'+setup)
-  fs.copyFileSync('dist/Manual.html',dir+'/Manual.html')
+  fs.copyFileSync('dist/Guide-zh.html',dir+'/Manual.html')
+  fs.copyFileSync('dist/UserGuide.pdf',dir+'/UserGuide.pdf')
   fs.writeFileSync(dir+'/README-zh.txt','PulseLab Studio '+v+'  Windows x64\r\n解压后运行 '+setup+'。需要 .NET Framework 4.8 和 WebView2 Runtime。标准版不含 Qwen 和推理依赖。\r\n')
-  const files=[setup,'Manual.html','README-zh.txt']
+  const files=[setup,'Manual.html','UserGuide.pdf','README-zh.txt']
   fs.writeFileSync(dir+'/SHA256.txt',files.map(n=>sha(dir+'/'+n)+'  '+n).join('\n')+'\n')
   const file=path.resolve(dir,zip)
   execFileSync('tar.exe',['-a','-cf',file,'-C',dir,...files,'SHA256.txt'])
   return {file,size:fs.statSync(file).size,hash:sha(file)}
 }
+function cachedBundle(v,head){
+  check(/^[0-9a-f]{40}$/.test(head),'Invalid commit')
+  const dir=path.resolve('.cache','release-'+head)
+  const file=path.join(dir,names(v).zip),receipt=file+'.sha256'
+  if(!fs.existsSync(receipt)){
+    fs.mkdirSync(dir,{recursive:true})
+    const built=bundle(v)
+    fs.copyFileSync(built.file,file)
+    fs.writeFileSync(receipt,built.hash)
+  }
+  const hash=sha(file)
+  check(hash===fs.readFileSync(receipt,'utf8'),'Cached release was changed')
+  console.log('Release ZIP',file,hash)
+  return {file,size:fs.statSync(file).size,hash}
+}
 function publish({git,token,head,version:v}){
   const {zip,tag,url}=names(v)
+  const notes=fs.readFileSync('docs/experiments.md','utf8').split('## V'+v+' 补丁')[1]?.split('\n## ')[0].trim()||''
   const curl=path.join(process.env.SystemRoot,'System32','curl.exe')
   function api(route,method='GET',body,file){
     const endpoint='https://'+(file?'uploads':'api')+'.github.com/repos/'+repo+route
-    const args=['-fsS','--max-time',file?'240':'40','--config','-','-X',method]
+    const args=['-fsS','--max-time',file?'420':'60','--config','-','-X',method]
     if(file)args.push('-H','Content-Type: application/zip','--data-binary','@'+file)
     if(body)args.push('-H','Content-Type: application/json','--data-binary',JSON.stringify(body))
     const out=execFileSync(curl,[...args,endpoint],{encoding:'utf8',maxBuffer:8e6,input:'header = "Authorization: Bearer '+token+'"\n'})
@@ -56,7 +73,7 @@ function publish({git,token,head,version:v}){
   }
   let rel=existing?api('/releases/tags/'+tag):api('/releases?per_page=100').find(r=>r.tag_name===tag)
   if(!rel||rel.draft){
-    const {file,size,hash}=bundle(v)
+    const {file,size,hash}=cachedBundle(v,head)
     if(!rel)rel=api('/releases','POST',{tag_name:tag,target_commitish:head,name:'PulseLab Studio V'+v+' 标准版 · Windows x64',draft:true})
     check(rel.draft&&rel.target_commitish===head,'Review existing draft')
     const route='/releases/'+rel.id
@@ -69,7 +86,7 @@ function publish({git,token,head,version:v}){
     }
     if(!a)a=api(route+'/assets?name='+zip,'POST',null,file)
     check(a.state==='uploaded'&&a.size===size&&a.digest==='sha256:'+hash,'Verify standard package before publishing')
-    api(route,'PATCH',{draft:false,body:'Windows x64 标准版，不含 Qwen 及推理依赖。解压后运行安装程序。需要 .NET Framework 4.8 和 WebView2 Runtime。\n\nZIP SHA-256 '+hash})
+    api(route,'PATCH',{draft:false,make_latest:'true',body:notes+'\n\nWindows x64 标准版，附中文 PDF 和网页说明书，不含 Qwen 及推理依赖。解压后运行安装程序。需要 .NET Framework 4.8 和 WebView2 Runtime。\n\nZIP SHA-256 '+hash})
   }
   rel=api('/releases/tags/'+tag)
   check(!rel.draft&&!rel.prerelease&&rel.assets.length===1&&rel.assets[0].browser_download_url===url&&rel.assets[0].state==='uploaded','Check published asset')
@@ -84,4 +101,4 @@ function publish({git,token,head,version:v}){
   }
   console.log('Published '+url)
 }
-module.exports={names,links,bundle,publish}
+module.exports={names,links,bundle,cachedBundle,publish}

@@ -1,6 +1,6 @@
 {
   "name": "pulselab-studio",
-  "version": "51.0.1",
+  "version": "51.0.2",
   "private": true,
   "description": "Power electronics workbench for Windows",
   "scripts": {
@@ -20,5 +20,8 @@
     "eecircuit-engine": "1.9.0",
     "marked": "15.0.12",
     "pdfjs-dist": "5.4.624"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
   }
 }
