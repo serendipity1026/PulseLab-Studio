@@ -53,10 +53,12 @@ $p.ExitCode
 
 ## 本机升级同步
 
-本机已启用项目级 Git 自动同步。更新源码后运行 `npm run desktop`，它会先重建网页。桌面构建成功后执行测试，自动提交约定目录内的源码变更，检查目标库仍为私有后推送 main。手工提交也会触发本地 post-commit 钩子。新克隆默认不启用。
+本机已启用项目级 Git 自动同步。更新源码后运行 `npm run desktop`，它会先重建网页。桌面构建成功后执行测试，自动提交约定目录内的源码变更，核对仓库编号、可见性和推送地址后更新 main。手工提交也会触发本地 post-commit 钩子。新克隆默认不启用。
+
+本机 git 配置 pulselab.publicSync 和 pulselab.standardRelease 均为 true。公开同步仅限 serendipity1026/PulseLab-Studio，仓库编号 1503307889。每次发新版先递增 package.json 和锁文件版本，再运行 npm run desktop。通过测试和安装校验后，脚本推送源码，发布无模型的 Windows x64 标准 ZIP，核对附件摘要和标签后更新中英文下载链接。同版本不会替换已发布的附件，手工提交只同步源码。若上传中断，保持当前版本和提交不变，重新运行 npm run desktop。关闭自动发布安装包可运行 git config --local pulselab.standardRelease false。
 
 有暂存变更、需人工检查的文件或远端冲突时先查看 `git status`。已提交但推送失败可运行 `npm run sync`。关闭自动同步用 `git config --local pulselab.autoSync false`。原始开发目录和运行时数据不在同步范围内。
 
 ## 桌面发布与文档
 
-在已配置 pulselab.installDir 的主工作区运行 npm run desktop。系统按 package.json 版本与源码摘要生成构建编号，刷新中英文 README、docs/manual.md、离线使用说明书和首页截图，并在自测通过后切换桌面快捷方式，再同步私有库。按 F1 打开当前版本说明书。新功能的操作步骤和验证结果请维护在 docs/experiments.md，自动索引只覆盖固定按钮。历史实验数据保留原测试版本。安装目录按构建编号分开，运行时沿用原有用户目录和本机权重。已打开的旧窗口请保存后重新启动。
+在已配置 pulselab.installDir 的主工作区运行 npm run desktop。系统按 package.json 版本与源码摘要生成构建编号，刷新中英文 README、docs/manual.md、离线使用说明书和首页截图，并在自测通过后切换桌面快捷方式，再同步指定仓库。按 F1 打开当前版本说明书。新功能的操作步骤和验证结果请维护在 docs/experiments.md，自动索引只覆盖固定按钮。历史实验数据保留原测试版本。安装目录按构建编号分开，运行时沿用原有用户目录和本机权重。已打开的旧窗口请保存后重新启动。
