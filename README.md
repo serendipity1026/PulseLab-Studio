@@ -20,6 +20,14 @@ SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪
 
 ![PulseLab Studio 的设计助手，包含降压电源、双向全桥和全工况优化入口](docs/images/studio.png)
 
+## 下载安装 · Windows x64
+
+[下载 PulseLab Studio V51 标准安装包](https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.0-standard/PulseLab-Studio-51.0.0-Windows-x64.zip) · [版本与下载说明](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.0-standard)
+
+本仓库为私有仓库，下载者需登录具有访问权限的 GitHub 账号。下载 ZIP 后完整解压，运行其中的 `PulseLab-Studio-51.0.0-x64-Setup.exe`，按提示选择安装目录。安装后从桌面启动 PulseLab Studio，使用「一键实验室 → 交叉验证 → 运行标准测试」检查运行环境。ZIP 内附 29 页中文说明书。
+
+适用于 Windows 10/11 x64，需要 .NET Framework 4.8 及 WebView2 Runtime。缺少 WebView2 时安装程序可提示联网安装。此标准包不含 Qwen3.5 权重、AI 推理依赖和厂商原始模型。基础设计、仿真及虚拟孪生可使用，AI 对话需单独配置。
+
 ## V51 何时可以相信仿真结果？
 
 从首页进入 **一键实验室 → 器件精度**。随附 9 个 LTspice 原文库低侧工作点、两种共模平移和三种八管闭环的多初态对照。局部参考的单管检查全部通过，但其八管计算中断。可从[验证摘要](examples/evidence51.json)查看哪些结论可以使用。
