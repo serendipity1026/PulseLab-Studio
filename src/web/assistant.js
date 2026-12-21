@@ -1,5 +1,6 @@
 ;(function(){
 const q=k=>document.getElementById('q'+k),feed=q('feed'),entry=q('text'),bridge=window.chrome?.webview
+const aiIssue=window.studioAiIssue||(!bridge?'请从桌面端使用本地 AI':'')
 let pending,worker,busy=false,seq=0,memory=[],brief='',facts='',serial=0
 function rangeSolve(e){
  const {o,t,p,accuracy,cfg}=e.data,m=o.m,B=boardCore()
@@ -460,17 +461,18 @@ function button(p,s,fn,cls=''){let a=document.createElement('button');a.textCont
 function keep(role,content){memory.push({role,content:content.slice(0,380)});memory=memory.slice(-5)}
 function reset(){
  document.getElementById('pilot').classList.remove('inChat');feed.replaceChildren();brief=facts='';memory=[];lastSpec=null;entry.value=''
- bubble('你好，我是 PulseLab 设计助手。告诉我输入、输出和功率或电流，我会调起本机仿真。你可以接着改条件，也可以问我为什么。')
+ bubble(aiIssue?aiIssue+'。请填写完整的输入、输出和功率或电流，按 Enter 直接仿真。修改方案时请重新填写完整条件。':'你好，我是 PulseLab 设计助手。告诉我输入、输出和功率或电流，我会调起本机仿真。你可以接着改条件，也可以问我为什么。')
 }
 function state(s){q('state').textContent=s}
-function lock(v){busy=v;q('send').textContent=v?'停止':'发送 ↑';q('auto').disabled=v;q('full').disabled=q('run').disabled=q('accuracy').disabled=v;document.querySelectorAll('#dynOptions input,#dynOptions select').forEach(a=>a.readOnly=v);partChoice.disabled=v;if(!v)state('Enter 发送 · Shift + Enter 换行')}
+function lock(v){busy=v;q('send').textContent=v?'停止':aiIssue?'开始仿真':'发送 ↑';q('auto').disabled=v;q('full').disabled=q('run').disabled=q('accuracy').disabled=v;document.querySelectorAll('#dynOptions input,#dynOptions select').forEach(a=>a.readOnly=v);partChoice.disabled=v;if(!v)state('Enter 发送 · Shift + Enter 换行')}
 function stop(){
  serial++;if(pending){clearTimeout(pending.timer);pending.reject(Error('已停止'));bridge?.postMessage('chat:stop')}
  worker?.terminate();worker=null;pending=null;lock(false)
 }
 function ask(messages,format){
  return new Promise((resolve,reject)=>{
- if(!bridge)return reject(Error('请从桌面 PulseLab Studio 打开本机 Qwen3.5。'))
+ if(aiIssue)return reject(Error(aiIssue+'，可使用快速检查或直接仿真。'))
+ if(pending)return reject(Error('已有本地模型请求，请稍后重试。'))
  let id=String(++seq)
  let timer=setTimeout(()=>{if(pending?.id===id){pending=null;bridge.postMessage('chat:stop');reject(Error('本机模型响应超时，请缩短需求再试。'))}},240000)
  pending={id,resolve,reject,timer,format}
@@ -674,8 +676,12 @@ function page(chat){
  q('chat').classList.toggle('on',chat);q('fast').classList.toggle('on',!chat)
 }
 q('new').onclick=()=>{stop();reset()};q('chat').onclick=()=>page(true);q('fast').onclick=()=>page(false)
-q('send').onclick=()=>send(entry.value)
-entry.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)send(entry.value)}}
+q('send').onclick=()=>send(entry.value,!!aiIssue)
+entry.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)send(entry.value,!!aiIssue)}}
 for(let [title,text] of [['降压电源','我要做个24伏转12伏的电源，输出5安，用MOSFET'],['双向 DAB','400V 转 48V，2kW，双向 DAB，用 SiC'],['修改输出','把输出电流改为 8 A，其他条件不变，重新仿真'],['解释结果','刚才的偏差可能是什么原因？']])button(q('examples'),title,()=>{entry.value=text;entry.focus()})
-reset();page(!!bridge)
+if(aiIssue){
+ q('chat').textContent='直接仿真';entry.setAttribute('aria-label','输入完整电源规格')
+ q('send').textContent='开始仿真'
+}
+reset();page(!aiIssue)
 })()

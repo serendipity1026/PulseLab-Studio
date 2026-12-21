@@ -4,8 +4,10 @@
 
 A Windows workbench for designing power converters, testing switch-level circuits and comparing models with recorded measurements. The desktop interface is in Chinese.
 
+[Download V51.0.1 for Windows x64](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.1-standard) · The standard package opens Quick Check when local AI is unavailable. This patch validates design requests and replay CSVs and clears stale results after thermal edits.
+
 <!-- release -->
-**Build 51.0.0 · a22cb3c731** · 28 tools · [User guide](docs/manual.md)
+**Build 51.0.1 · 057fc7262c** · 28 tools · [User guide](docs/manual.md)
 
 SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪生实验 · 代码生成 · 工程管理 · 双脉冲 · 原理图 · 自主实验 · 磁场分析 · PCB / EMI · 电热联合 · 数字控制 · 虚拟仪器 · 设备群 · 器件库 · 数值验证 · 工作空间 · 器件模型 · 三维电磁 · PCB 设计 · GPU 瞬态 · 材料装配 · 辐射方向图 · S 参数 · 一键实验室
 <!-- /release -->

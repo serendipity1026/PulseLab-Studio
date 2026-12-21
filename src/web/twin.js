@@ -113,11 +113,39 @@ function valid(row,p){
 function parseLine(s,p){
  let x=s.trim().split(',');if(x.length<9||x.slice(0,9).some(y=>!y.trim()))throw Error('缺少测量字段')
  let row=x.slice(0,9).map(Number)
- row.push(p.m>0&&p.m<6?Number(x[9]):0,p.m?(x[10]?.trim()?Number(x[10]):NaN):p.R,x[11]?.trim()?Number(x[11]):null)
+ row.push(p.m>0&&p.m<6?Number(x[9]):0,x[10]?.trim()?Number(x[10]):(p.m?NaN:p.R),x[11]?.trim()?Number(x[11]):null)
  if(!valid(row,p))throw Error('数据范围错误')
  return row
 }
-return {engine,simulator,profile,types,fields,parseLine,valid}
+function parseCSV(text,p,min=1,allowBare=false){
+ const lines=text.trim().split(/\r?\n/)
+ const cells=line=>line.split(',').map(x=>x.trim().replace(/^"([^"]*)"$/,'$1').trim())
+ const head=cells(lines[0]),named=head[0]==='t_s',required=p.m?11:9
+ if(!named&&!allowBare)throw Error('CSV 缺少表头，请下载样例核对。')
+ if(named){
+  lines.shift()
+  const count=Math.min(head.length,12)
+  if(count<required||head.slice(0,count).some((v,i)=>v!==fields[i])||new Set(head).size!==head.length)
+   throw Error('CSV 表头或列顺序不匹配，请按样例检查功率、电流和温度列。')
+ }
+ if(lines.length<min||lines.length>50000)throw Error('需要 '+min+'～50000 点')
+ const model=named?head.indexOf('model'):-1,learn=named?head.indexOf('learn'):-1
+ let prev=-1
+ return lines.map((line,j)=>{
+  try{
+   const a=cells(line)
+   if(named&&a.length!==head.length&&!(head.length===12&&a.length===11))throw Error('数据列数与表头不一致')
+   if(!named&&a.length>12)throw Error('含附加字段的记录需要表头')
+   if(model>=0&&a[model]!==String(p.m))throw Error('记录拓扑不匹配，请核对当前模型')
+   if(learn>=0&&!/^[01]$/.test(a[learn]))throw Error("learn 必须是 0 或 1")
+   const raw=parseLine(a.slice(0,12).join(','),p)
+   if(raw[0]<=prev)throw Error('时间戳重复或倒序')
+   prev=raw[0]
+   return {raw,learn:learn<0||a[learn]!=='0'}
+  }catch(e){throw Error('第 '+(j+(named?2:1))+' 行：'+e.message)}
+ })
+}
+return {engine,simulator,profile,types,fields,parseLine,parseCSV,valid}
 })()
 
 
@@ -395,17 +423,7 @@ $('file').onchange=async e=>{
  let s=(await f.text()).trim()
  if(s.startsWith('{'))load(JSON.parse(s))
  else{
- let lines=s.split(/\r?\n/),head=lines.shift().split(','),n=DT.fields.filter((k,i)=>head[i]===k).length
- if(!DT.fields.slice(0,p.m?11:9).every((k,i)=>head[i]===k)||!lines.length||lines.length>50000)throw Error('请核对拓扑、表头与行数。可在连接设备中下载样例。')
- let prev=-1,arr=lines.map((line,j)=>{
- try{
- let a=line.split(','),idx=head.indexOf('model')
- if(idx>=0&&+a[idx]!==p.m)throw Error('记录拓扑不匹配')
- let raw=DT.parseLine(a.slice(0,head[11]==='temp_C'?12:p.m?11:9).join(','),p)
- if(raw[0]<=prev)throw Error('时间戳重复或倒序')
- prev=raw[0];return {raw,learn:a[head.indexOf('learn')]!=='0'}
- }catch(err){throw Error('第 '+(j+2)+' 行：'+err.message)}
- })
+ let arr=DT.parseCSV(s,p)
  begin('csv',p,arr,f.name)
  }
  note('已载入 '+queue.length+' 帧。')

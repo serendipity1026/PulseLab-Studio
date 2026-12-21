@@ -6,14 +6,14 @@
 
 Power electronics simulation and digital twin workbench for Windows
 
-`V51.0.0`　 `Windows x64`　 `WebView2`　 `ngspice`　 `WebGPU`
+`V51.0.1`　 `Windows x64`　 `WebView2`　 `ngspice`　 `WebGPU`
 
 [快速开始](#快速开始)　·　[复现实验](docs/experiments.md)　·　[源码导览](docs/development.md)　·　[English](README.en.md)
 
 </div>
 
 <!-- release -->
-**当前构建 51.0.0 · a22cb3c731** · 28 个工作台入口 · [使用说明书](docs/manual.md)
+**当前构建 51.0.1 · 057fc7262c** · 28 个工作台入口 · [使用说明书](docs/manual.md)
 
 SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪生实验 · 代码生成 · 工程管理 · 双脉冲 · 原理图 · 自主实验 · 磁场分析 · PCB / EMI · 电热联合 · 数字控制 · 虚拟仪器 · 设备群 · 器件库 · 数值验证 · 工作空间 · 器件模型 · 三维电磁 · PCB 设计 · GPU 瞬态 · 材料装配 · 辐射方向图 · S 参数 · 一键实验室
 <!-- /release -->
@@ -22,11 +22,13 @@ SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪
 
 ## 下载安装 · Windows x64
 
-[下载 PulseLab Studio V51 标准安装包](https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.0-standard/PulseLab-Studio-51.0.0-Windows-x64.zip) · [版本与下载说明](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.0-standard)
+[下载 PulseLab Studio V51.0.1 标准安装包](https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.1-standard/PulseLab-Studio-51.0.1-Windows-x64.zip) · [版本与下载说明](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.1-standard)
 
-本仓库为私有仓库，下载者需登录具有访问权限的 GitHub 账号。下载 ZIP 后完整解压，运行其中的 `PulseLab-Studio-51.0.0-x64-Setup.exe`，按提示选择安装目录。安装后从桌面启动 PulseLab Studio，使用「一键实验室 → 交叉验证 → 运行标准测试」检查运行环境。ZIP 内附 29 页中文说明书。
+本仓库为私有仓库，下载者需登录具有访问权限的 GitHub 账号。下载 ZIP 后完整解压，运行其中的 `PulseLab-Studio-51.0.1-x64-Setup.exe`，按提示选择安装目录。安装后从桌面启动 PulseLab Studio，使用「一键实验室 → 交叉验证 → 运行标准测试」检查运行环境。ZIP 内附 29 页中文说明书。
 
 适用于 Windows 10/11 x64，需要 .NET Framework 4.8 及 WebView2 Runtime。缺少 WebView2 时安装程序可提示联网安装。此标准包不含 Qwen3.5 权重、AI 推理依赖和厂商原始模型。基础设计、仿真及虚拟孪生可使用，AI 对话需单独配置。
+
+**V51.0.1 修复**　未配置本地模型时默认打开快速检查。一键实验室会拦截功率与电流矛盾的要求，修改热参数后会清除旧结果。孪生回放会检查 CSV 列序、时间和拓扑标识。
 
 ## V51 何时可以相信仿真结果？
 

@@ -43,7 +43,7 @@ function initLab50(){
  function view(i){
   if(!task)notice('')
   lab.forEach((_,k)=>{el('zone50'+k).hidden=i!==k;el('nav50'+k).classList.toggle('main',k===i)})
-  if(i===3)archive()
+  if(i===3)archive().catch(e=>notice('档案读取失败 · '+e.message,true))
  }
  lab.forEach((_,i)=>btn('nav50'+i,()=>view(i)));view(0)
  const twin=mountTwin50(el('zone502'))
@@ -53,17 +53,29 @@ function initLab50(){
  shortcut.textContent='一键实验室';shortcut.id='start50'
  shortcut.onclick=()=>{open(27);view(0)}
  document.getElementById('qbar').prepend(shortcut)
- btn('heat50',()=>document.getElementById('settings14').showModal())
+ btn('heat50',()=>{
+  const options=document.getElementById('dynOptions')
+  options.hidden=false;options.open=true
+  document.getElementById('settings14').showModal()
+ })
  const changed=()=>{if(!running){run=null;el('result50').replaceChildren();state('规格已更改，等待重新计算。');el('prog50').value=0}}
+ document.getElementById('dynOptions').addEventListener('input',()=>{
+  if(run&&!running){changed();state('动态与热参数已修改，请重新计算。')}
+ })
  for(let k of ids)el(k).oninput=()=>{changed();dirtyText=k==='brief50';if(dirtyText)state('请先点提取参数，核对数值与拓扑。')}
  function fill(a){dirtyText=false;for(let [k,v] of Object.entries(a))if(ids.includes(k))el(k).value=v}
  btn('demo50',()=>{changed();fill({lo50:350,hi50:450,vo50:48,pow50:3000,load50:25,limit50:45,iter50:1,tech50:0,mode50:0,brief50:'输入 350～450 V，输出 48 V，3 kW，轻载 25%'})})
  btn('small50',()=>{changed();fill({lo50:380,hi50:420,vo50:96,pow50:1000,load50:25,limit50:25,iter50:0,tech50:0,mode50:2,brief50:'380～420 V 转 96 V，1000 W'})})
  btn('parse50',()=>{
+  notice('');dirtyText=true;changed()
   const s=val('brief50').normalize('NFKC'),v=s.match(/([\d.]+)\s*[V伏]?\s*[-~至到–]\s*([\d.]+)\s*[V伏]/i)
-  const {o}=proTools.parseBrief(v?s.replace(v[0],(+v[1]+ +v[2])/2+' V'):s,proTools.eng.defaults)
-  if(!o)throw Error('请给出输入、输出电压及功率。')
-  changed();fill({lo50:v?v[1]:o.vin*(1-o.range/100),hi50:v?v[2]:o.vin*(1+o.range/100),vo50:o.vo,pow50:o.power,load50:o.light,mode50:/双向/.test(s)?1:/CLLC/i.test(s)?4:/LLC/i.test(s)?3:/DAB/i.test(s)?2:0})
+  const range=v&&/转|输出|→|另接/.test(s.slice(v.index+v[0].length))?v:null
+  const spec=range?s.replace(range[0],(+range[1]+ +range[2])/2+' V'):s
+  const {o,errors}=proTools.parseBrief(spec,proTools.eng.defaults)
+  if(!o||errors.length)throw Error(errors.join(' ')||'请给出输入、输出电压及功率。')
+  if(/buck|boost|反激|正激|flyback|forward|非隔离/i.test(s))throw Error('一键实验室支持 DAB、LLC 和 CLLC，其他拓扑请转到自动设计。')
+  if(range&&+range[1]>+range[2])throw Error('最低输入超过最高输入。')
+  fill({lo50:range?range[1]:+(o.vin*(1-o.range/100)).toPrecision(12),hi50:range?range[2]:+(o.vin*(1+o.range/100)).toPrecision(12),vo50:o.vo,pow50:o.power,load50:o.light,mode50:/双向/.test(s)?1:/CLLC/i.test(s)?4:/LLC/i.test(s)?3:/DAB/i.test(s)?2:0})
   state('已提取，请核对范围与限值后启动。')
  })
  function plan(){
@@ -183,23 +195,21 @@ function initLab50(){
 function mountTwin50(host){
  let p=DT.profile(0),rows=[],timer,index,e
  host.innerHTML=panel('回放与漂移检测',line(pick('tpl50','模型',['DAB','LLC','CLLC']),button('fake50','生成虚拟实验',true),dataFile('source50','.csv'),button('import50','读入 CSV'))+note('虚拟实验共 300 点。第 60 点注入电感漂移，第 150 点增加损耗。前 70% 在线辨识，最后 30% 冻结参数检验预测。')+
- note('CSV 需要按下列顺序填写。时间严格递增，温度可空。实时只读串口与 WebSocket 入口在左侧数字孪生。')+note(DT.fields.join(', '))+div('origin50')+line(button('play50','播放'),button('pause50','暂停'),button('end50','算到末尾'),button('reset50','回到起点'),button('export50','导出数据'))+div('scores50')+'<div id=x_stream50></div>'+div('flags50'))
+ note('CSV 需要按下列顺序填写。时间严格递增，温度可空。附加列 model 标识拓扑，learn 为 0 的帧冻结辨识。实时只读串口与 WebSocket 入口在左侧数字孪生。')+note(DT.fields.join(', '))+div('origin50')+line(button('play50','播放'),button('pause50','暂停'),button('end50','算到末尾'),button('reset50','回到起点'),button('export50','导出数据'))+div('scores50')+'<div id=x_stream50></div>'+div('flags50'))
  function reset(){clearInterval(timer);index=0;e=DT.engine(p);el('stream50').replaceChildren();el('scores50').textContent='等待回放';el('flags50').replaceChildren()}
  function setPlan(v){p=structuredClone(v);el('tpl50').value=[0,6,7].indexOf(p.m);rows=[];reset();el('origin50').textContent=DT.types[p.m]+' · '+p.vin+' V · '+fmt(p.L)+' μH · '+fmt(p.f)+' kHz'}
  el('tpl50').onchange=()=>setPlan(DT.profile([0,6,7][+val('tpl50')]))
  setPlan(p)
- btn('fake50',()=>{setPlan(p);const sim=DT.simulator(p);rows=Array.from({length:300},(_,i)=>sim(i,p.cmd,i>=60,i>=150,i===130));el('origin50').textContent+=' · 虚拟数据 300 点';advance(300)})
+ btn('fake50',()=>{setPlan(p);const sim=DT.simulator(p);rows=Array.from({length:300},(_,i)=>({raw:sim(i,p.cmd,i>=60,i>=150,i===130),learn:true}));el('origin50').textContent+=' · 虚拟数据 300 点';advance(300)})
  btn('import50',async()=>{
-  const lines=(await fileText('source50')).trim().split(/\r?\n/)
-  if(lines[0].startsWith('t_s,'))lines.shift()
-  if(lines.length<10||lines.length>50000)throw Error('需要 10～50000 点')
-  const data=lines.map(s=>DT.parseLine(s,p))
-  if(data.some((r,i)=>i&&r[0]<=data[i-1][0]))throw Error('时间戳应严格递增')
+  const selected=p,raw=await fileText('source50')
+  if(p!==selected)throw Error('模型已切换，请重新导入。')
+  const data=DT.parseCSV(raw,p,10,true)
   setPlan(p);rows=data;el('origin50').textContent+=' · 导入 '+rows.length+' 点'
  })
  function advance(n){
   const split=Math.floor(.7*rows.length)
-  while(n-->0&&index<rows.length){e.ingest(rows[index],index<split);index++}
+  while(n-->0&&index<rows.length){e.ingest(rows[index].raw,index<split&&rows[index].learn);index++}
   if(index===rows.length)clearInterval(timer)
   if(!index)return
   const history=e.rows,last=history.at(-1),valid=index>split,s=e.stats(valid?index-split:index)
@@ -208,7 +218,7 @@ function mountTwin50(host){
   draw('stream50',['out','pred'].map(k=>({name:k==='out'?'观测':'预测',points:history.map(x=>[x.t,x[k]])})),'s / W')
  }
  btn('play50',()=>{if(!rows.length)throw Error('先生成或导入数据');if(index===rows.length)reset();clearInterval(timer);timer=setInterval(()=>{try{advance(Math.ceil(rows.length/200))}catch(e){clearInterval(timer);notice(e.message,true)}},60)})
- btn('pause50',()=>clearInterval(timer));btn('reset50',reset);btn('end50',()=>advance(rows.length));btn('export50',()=>{if(rows.length)save('Twin.csv',DT.fields.join(',')+'\n'+rows.map(r=>r.join(',')).join('\n'),'text/csv')})
+ btn('pause50',()=>clearInterval(timer));btn('reset50',reset);btn('end50',()=>advance(rows.length));btn('export50',()=>{if(!rows.length)throw Error('请先生成或导入数据。');save('Twin.csv',DT.fields.join(',')+',model,learn\n'+rows.map(r=>[...r.raw,p.m,+r.learn].join(',')).join('\n'),'text/csv')})
  return {setPlan}
 }
 function mountValidation50(host){

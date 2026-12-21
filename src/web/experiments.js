@@ -456,6 +456,7 @@ el('page10').insertAdjacentHTML('beforeend',panel('让本机 Qwen 规划实验',
 let plan26
 btn('ai26',async()=>{
  if(!proTools.ready())throw Error('本地模型忙')
+ if(window.studioAiIssue||!window.chrome?.webview)throw Error('本地 AI 未配置，可填写完整规格后直接开始实验。')
  plan26=null;el('plan26').textContent='读取本机模型…'
  let s=await proTools.ask([{role:'system',content:'仅输出 JSON 对象。提取直流转换需求。low和high为最低最高输入V，恒压时相同，vo为输出V，power为瓦，light为轻载百分比默认25，mode为0通用、1隔离、2双向。缺失输入输出功率填0。不要推测器件参数。'},{role:'user',content:val('intent').slice(0,1200)}],{type:'object',properties:Object.fromEntries(['low','high','vo','power','light','mode'].map(k=>[k,{type:'number'}])),required:['low','high','vo','power','light','mode']})
  let a=JSON.parse(s)

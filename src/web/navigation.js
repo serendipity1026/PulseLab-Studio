@@ -98,7 +98,8 @@ function polishStudio(){
  document.body.dataset.sidebar=isMini?'wide':'mini'
  window.dispatchEvent(new Event('resize'))
  }
- id('qtag').innerHTML='<i></i>Qwen3.5　·　本地推理'
+ const rules=id('qchat').textContent==='直接仿真'
+ id('qtag').innerHTML=rules?'<i></i>本地规则':'<i></i>Qwen3.5　·　本地推理'
  id('qnew').innerHTML=glyph('plus')+'新对话'
  const hero=document.querySelector('#pilot .phero')
  hero.innerHTML='<canvas id="coil14" aria-hidden="true"></canvas><div class="mark14">'+glyph(9)+' 电源设计助手</div><h1>今天，想设计什么<span>电源？</span></h1><p>输入电压、负载和目标，我来选型并验证波形。</p>'
@@ -106,7 +107,7 @@ function polishStudio(){
  id('pilot').prepend(id('qbar'))
  id('qtext').placeholder='例如，设计一台 400 V 转 48 V 的双向电源，额定功率 2 kW，用 SiC。'
  id('qentry').insertAdjacentHTML('afterbegin','<label for="qtext" class="input14">'+glyph('bolt')+'设计需求</label>')
- id('qpanel').lastElementChild.textContent='对话与仿真在本机完成。载入方案后才会切换画布。'
+ id('qpanel').lastElementChild.textContent=rules?'按完整规格直接计算。AI 对话需配置本地模型后重启。':'对话与仿真在本机完成。载入方案后才会切换画布。'
  let modal=document.createElement('dialog');modal.id='settings14'
  modal.innerHTML='<div class="top14"><h2>动态与热参数</h2><button aria-label="关闭">'+glyph('close')+'</button></div><div class="body14"></div><div class="done14"><button>完成</button></div>'
  document.body.append(modal);modal.querySelector('.body14').append(id('dynOptions'))
@@ -135,7 +136,7 @@ function polishStudio(){
  examples.append(btn)
  })
  examples.insertAdjacentHTML('beforebegin','<div class="start14">从示例开始<span>点击填入需求</span></div>')
- id('qfoot').append(buttons[2],buttons[3])
+ if(!rules)id('qfoot').append(buttons[2],buttons[3])
  const tools=id('ctools')
  let gear=document.createElement('button');gear.id='parts14';gear.innerHTML=glyph('settings')+'功率管设置';gear.setAttribute('aria-expanded','false')
  tools.lastElementChild.append(gear);id('cdevices').hidden=true

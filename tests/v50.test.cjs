@@ -57,3 +57,27 @@ test('two-step audit checks the actual editable canvas',()=>{
  assert.equal(response.data[1][0],12000)
  assert(Number.isFinite(response.diff))
 })
+
+test('Twin CSV round trip keeps model and frozen frames for DAB, LLC and CLLC',()=>{
+ for(const m of [0,6,7]){
+  const p=dt.profile(m),sim=dt.simulator(p)
+  const body=Array.from({length:10},(_,i)=>sim(i,p.cmd).join(',')+','+m+','+(i%2))
+  const csv='\ufeff'+dt.fields.join(',')+',model,learn\r\n'+body.join('\r\n')
+  const rows=dt.parseCSV(csv,p,10)
+  assert.equal(rows.length,10)
+  assert.equal(rows[0].learn,false)
+  assert.equal(rows[1].learn,true)
+  assert.equal(rows[1].raw.join(','),body[1].split(',').slice(0,12).join(','))
+  assert.throws(()=>dt.parseCSV(csv,dt.profile(m===0?6:0)),/拓扑/)
+ }
+})
+test('Twin CSV rejects misordered fields, inconsistent metadata and repeated timestamps',()=>{
+ const p=dt.profile(0),r=dt.simulator(p)(0,p.cmd).join(','),header=dt.fields.join(',')
+ assert.throws(()=>dt.parseCSV(header.replace('pin_W,pout_W','pout_W,pin_W')+'\n'+r,p),/列顺序/)
+ assert.throws(()=>dt.parseCSV(header+',model\n'+r+',',p),/拓扑/)
+ assert.throws(()=>dt.parseCSV(header+',learn\n'+r+',yes',p),/learn/)
+ assert.throws(()=>dt.parseCSV(header+'\n'+r+'\n'+r,p),/第 3 行.*时间戳/)
+ assert.throws(()=>dt.parseCSV(header+'\n'+r,p,10),/10/)
+ assert.equal(dt.parseCSV(r,p,1,true)[0].raw.join(','),r)
+ assert.equal(dt.parseCSV(header+'\n'+r.split(',').slice(0,11).join(','),p)[0].raw[11],null)
+})

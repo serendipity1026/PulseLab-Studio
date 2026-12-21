@@ -50,12 +50,18 @@ class Studio {
   window.BeginInvoke(new Action(()=>{if(action.StartsWith("pluswin:")){int j;if(int.TryParse(action.Substring(8),out j)&&j>=0&&j<28)Process.Start(Application.ExecutablePath,"--view "+j);}else if(action=="plusprint")core.ShowPrintUI();else if(action.StartsWith("chat:"))chat.Handle(action.Substring(5));else if(action.StartsWith("bench:"))loop.Handle(action);else if(action.StartsWith("dt:"))telemetry.Handle(action);else window.Command(action);}));
  };
  window.Resize+=(sender,args)=>{if(!window.IsDisposed&&!view.IsDisposed)core.PostWebMessageAsString(window.WindowState==FormWindowState.Maximized?"restore":"expand");};
- await core.AddScriptToExecuteOnDocumentCreatedAsync("window.studioDesktop=true");
+ await core.AddScriptToExecuteOnDocumentCreatedAsync("window.studioDesktop=true;window.studioAiIssue="+new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(LocalChat.Missing()));
 
  core.NavigationStarting+=(o,a)=>{if(a.Uri.StartsWith("https://")){a.Cancel=true;if(!test)Process.Start(a.Uri);}};
  core.NavigationCompleted+=async (o,a)=>{
  if(sub>=0){await core.ExecuteScriptAsync("Pro.open("+sub+")");sub=-1;}
  if(!test)return;
+ if(stage=="standard"){
+ var ok=await core.ExecuteScriptAsync("!!window.studioAiIssue && document.getElementById('qfast').classList.contains('on') && !document.getElementById('ptext').closest('[hidden]')");
+ if(ok!="true")Environment.Exit(93);
+ await core.ExecuteScriptAsync("document.getElementById('qchat').click()");
+ Environment.Exit(await core.ExecuteScriptAsync("document.getElementById('qtag').textContent.includes('本地规则') && !document.getElementById('qpanel').hidden")=="true"?0:94);
+ }
  if(stage=="ai35"){
  await core.ExecuteScriptAsync("Pro.open(10);document.getElementById('x_ai26').click()");
  for(int i=0;i<180;i++){await System.Threading.Tasks.Task.Delay(1000);if(await core.ExecuteScriptAsync("!document.getElementById('x_plan26').innerText.includes('读取本机')||!!document.querySelector('.xbad')")=="true")break;}

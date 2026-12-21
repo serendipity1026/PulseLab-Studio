@@ -18,11 +18,27 @@ class LocalChat:IDisposable{
   if(p!=null){try{p.StandardInput.Close();}catch{}}
  }
  void Post(Action act){try{if(!closed)window.BeginInvoke(act);}catch(InvalidOperationException){}}
- void Start(){
+ static string NodePath(){
+  var bundled=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"node.exe");
+  if(File.Exists(bundled))return bundled;
+  foreach(var item in (Environment.GetEnvironmentVariable("PATH")??"").Split(Path.PathSeparator)){
+   try{var folder=item.Trim().Trim((char)34);if(Path.IsPathRooted(folder)){var file=Path.Combine(folder,"node.exe");if(File.Exists(file))return file;}}catch(ArgumentException){}
+  }
+  return null;
+ }
+ internal static string Missing(){
   var dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Inference");
   var weights=File.Exists(Path.Combine(dir,"..","installed.flag"))?Path.GetFullPath(Path.Combine(dir,@"..\..\..\Inference")):dir;
-  if(!File.Exists(Path.Combine(weights,"qwen35.gguf")))throw new Exception("未找到 Inference 目录下的 Qwen3.5 文本权重。");
-  var info=new ProcessStartInfo("node.exe","local.mjs"){
+  if(!File.Exists(Path.Combine(weights,"qwen35.gguf")))return "未配置 Qwen3.5 权重";
+  if(!File.Exists(Path.Combine(dir,"local.mjs"))||!File.Exists(Path.Combine(dir,@"node_modules\node-llama-cpp\package.json")))return "缺少本地推理依赖";
+  if(NodePath()==null)return "未找到 Node.js";
+  return "";
+ }
+ void Start(){
+  var missing=Missing();if(missing.Length!=0)throw new Exception(missing);
+  var dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Inference");
+  var weights=File.Exists(Path.Combine(dir,"..","installed.flag"))?Path.GetFullPath(Path.Combine(dir,@"..\..\..\Inference")):dir;
+  var info=new ProcessStartInfo(NodePath(),"local.mjs"){
    WorkingDirectory=dir,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,UseShellExecute=false,
    RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=new UTF8Encoding(false)};
   info.EnvironmentVariables["PULSELAB_MODEL"]=Path.Combine(weights,"qwen35.gguf");
