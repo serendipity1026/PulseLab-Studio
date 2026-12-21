@@ -23,9 +23,9 @@ SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪
 ## 下载安装 · Windows x64
 
 <!-- standard-download -->
-[下载 V51.0.1 标准安装包](https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.1-standard/PulseLab-Studio-51.0.1-Windows-x64.zip) · [版本与校验信息](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.1-standard)
+[下载 V51.0.2 标准安装包](https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.2-standard/PulseLab-Studio-51.0.2-Windows-x64.zip) · [版本与校验信息](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.2-standard)
 
-完整解压 ZIP，运行 `PulseLab-Studio-51.0.1-x64-Setup.exe`，按提示选择安装目录。安装后从桌面启动 PulseLab Studio，选择「一键实验室 → 交叉验证 → 运行标准测试」。
+完整解压 ZIP，运行 `PulseLab-Studio-51.0.2-x64-Setup.exe`，按提示选择安装目录。安装后从桌面启动 PulseLab Studio，选择「一键实验室 → 交叉验证 → 运行标准测试」。
 <!-- /standard-download -->
 
 适用于 Windows 10/11 x64，需要 .NET Framework 4.8 及 WebView2 Runtime。缺少 WebView2 时安装程序可提示联网安装。此标准包不含 Qwen3.5 权重、AI 推理依赖和厂商原始模型。基础设计、仿真及虚拟孪生可使用，AI 对话需单独配置。
