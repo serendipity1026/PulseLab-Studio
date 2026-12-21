@@ -4,7 +4,7 @@
 
 A Windows workbench for designing power converters, testing switch-level circuits and comparing models with recorded measurements. The desktop interface is in Chinese.
 
-[Download V51.0.1 for Windows x64](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.1-standard) · The standard package opens Quick Check when local AI is unavailable. This patch validates design requests and replay CSVs and clears stale results after thermal edits.
+[Download V51.0.0 for Windows x64](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.0-standard) · V51.0.1 is currently available locally. The updated standard package opens Quick Check when local AI is unavailable. This patch validates design requests and replay CSVs and clears stale results after thermal edits.
 
 <!-- release -->
 **Build 51.0.1 · 057fc7262c** · 28 tools · [User guide](docs/manual.md)
