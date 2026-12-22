@@ -296,12 +296,12 @@ let head13=document.createElement('div');head13.className='qbuttons';card.append
 button(head13,'动态 CSV',()=>{
  let out=[['方案','试验','周期','时间μs','输入V','负载%','控制量','周期平均输出V','上偏差%','下偏差有符号%','电感峰值A','短时估算结温°C']]
  for(let z of res)for(let test of z.dynamic.runs)for(let a of test.timeline||[])out.push([z.label,test.name,a.j,a.time,a.v,a.load,a.u,a.mean,a.hi,a.lo,a.pk,a.tj])
- save('PulseLab-dynamic.csv','\uFEFF'+out.map(a=>a.join(',')).join('\r\n'),'text/csv')
+ save('PulseLab-dynamic.csv','\uFEFF'+out.map(a=>csvRow51(a)).join('\r\n'),'text/csv')
 })
 button(head13,'热分析 CSV',()=>{
  let out=[['方案','输入V','负载%','L比例%','元件','阻断峰值V','25°C导通W','25°C开关W','热平衡损耗W','估算结温°C','热反馈增益','结果']]
  for(let z of res)for(let a of z.rows)for(let x of a.heat?.parts||[])out.push([z.label,a.v,a.load,a.l*100,x.id,x.v,x.cond,x.sw,x.watts,x.tj,a.heat.loop,a.heat.issues.join(' / ')||'通过'])
- save('PulseLab-thermal.csv','\uFEFF'+out.map(a=>a.join(',')).join('\r\n'),'text/csv')
+ save('PulseLab-thermal.csv','\uFEFF'+out.map(a=>csvRow51(a)).join('\r\n'),'text/csv')
 })
 function graph13(root,values,series,xlabel){
  if(!values?.length)return
@@ -363,7 +363,7 @@ for(let z of res){
  button(actions,'工况 CSV',()=>{
  const a=[['方案','输入V','负载%','电感比例%','L μH','匝比','开关kHz','初始'+ctl,ctl,'目标'+unit,'仿真'+unit,'初始偏差%','偏差%','峰值A','周期均值变化%','判据']]
  for(let z of res)for(let x of z.rows)a.push([z.label,x.v,x.load,x.l*100,x.input?.L,z.c.n,x.f,x.initial,x.u,x.target,x.actual,x.before,x.dev,x.peak,x.drift,x.issues.join(' / ')||'通过'])
- save('PulseLab-'+names[m]+'-cases.csv','\uFEFF'+a.map(v=>v.join(',')).join('\r\n'),'text/csv')
+ save('PulseLab-'+names[m]+'-cases.csv','\uFEFF'+a.map(v=>csvRow51(v)).join('\r\n'),'text/csv')
  })
  button(actions,'完整报告',()=>save('PulseLab-comparison.json',JSON.stringify({o,t,goal,calls,cfg,conclusion:title,decision,worstInfo,limit,res},null,2),'application/json'))
  line('从 '+r.count+' 次参数初筛中选取 '+res.length+' 套硬件，共执行 '+calls+' 次静态开关仿真。先比未通过类别数，再比求解失败数、未通过项数和最大限值占比，平局再比较静态性能。')

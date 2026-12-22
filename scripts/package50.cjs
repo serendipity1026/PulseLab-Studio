@@ -5,12 +5,12 @@ const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex
 const boot='.cache/WebView2Bootstrapper.exe'
 if(!fs.existsSync(boot))exec('curl.exe',['-fsSL','--max-time','90','-o',boot,'https://go.microsoft.com/fwlink/p/?LinkId=2124703'])
 exec('pwsh.exe',['-NoProfile','-NonInteractive','-Command',"$s=Get-AuthenticodeSignature .cache/WebView2Bootstrapper.exe; if($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notlike 'CN=Microsoft Corporation,*'){exit 1}"],{windowsHide:true})
-for(const script of ['capture-guide','guide'])exec(process.execPath,['scripts/'+script+'.cjs'],{stdio:'inherit',windowsHide:true})
+for(const script of ['check-security','capture-guide','guide'])exec(process.execPath,['scripts/'+script+'.cjs'],{stdio:'inherit',windowsHide:true})
 const signing=require('./signing.cjs')
 signing.policy()
 const tmp=fs.mkdtempSync('.cache/package-')
 const file='dist/PulseLab-Studio-'+version+'-x64-Setup.exe'
-for(const name of ['PulseLab-Studio-51.0.exe','PulseLab-51.html','engine23.js','pdf23.js','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','eecircuit-engine-LICENSE.txt','pdfjs-dist-LICENSE.txt'])fs.copyFileSync('dist/'+name,tmp+'/'+name)
+for(const name of ['PulseLab-Studio-51.0.exe','PulseLab-51.html','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','eecircuit-engine-LICENSE.txt','pdfjs-dist-LICENSE.txt'])fs.copyFileSync('dist/'+name,tmp+'/'+name)
 for(const name of ['local.mjs','package.json','package-lock.json']){fs.mkdirSync(tmp+'/Inference',{recursive:true});fs.copyFileSync('dist/Inference/'+name,tmp+'/Inference/'+name)}
 for(const file of fs.readdirSync('examples',{recursive:true})){
  const source=path.join('examples',file),entry=fs.lstatSync(source)
@@ -45,7 +45,7 @@ for(const f of fs.readdirSync(tmp,{recursive:true})){
 }
 const install=path.resolve(tmp+'-test/releases/'+version+'-'+id)
 signing.processFile(path.join(install,'PulseLab-Studio-51.0.exe'),true)
-for(const stage of ['update','standard','pilot','v50','v51','store','reopen']){
+for(const stage of ['security','update','standard','pilot','v50','v51','store','reopen']){
  exec(path.join(install,'PulseLab-Studio-51.0.exe'),['--test',stage],{windowsHide:true,timeout:150000,stdio:'inherit'})
  console.log('Installed standard passed '+stage)
 }

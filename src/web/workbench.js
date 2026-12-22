@@ -10,7 +10,7 @@ const cSource=__CTRL_SOURCE__,cBinary=__CTRL_BINARY__;const Pro=(()=>{
  const table=(cols,rows)=>'<div class="xt"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
  const metrics=pairs=>'<div class="xm">'+pairs.map(([k,v])=>'<div>'+esc(k)+'<b>'+esc(v)+'</b></div>').join('')+'</div>'
  const save=(name,data,type='text/plain')=>{let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
- const csv=(name,cols,rows)=>save(name+'.csv','\uFEFF'+[cols,...rows].map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')
+ const csv=(name,cols,rows)=>save(name+'.csv','\uFEFF'+[cols,...rows].map(r=>csvRow51(r,true)).join('\r\n'),'text/csv')
  const palette=['#6de6ce','#ffbf77','#8bb9ff','#cdabff','#ff969c','#a6e77e']
  const notice=(s,bad=false)=>{el('notice').textContent=s;el('notice').className=bad?'xbad':'xok'}
  let tab=27,task,revision=0
@@ -611,8 +611,10 @@ async function loadManual(){
  if(!f||!f.name.toLowerCase().endsWith('.pdf')){el('material').value=await fileText('sheet');return}
  if(f.size>30000000)throw Error('PDF 限制 30 MB')
  if(!pdfAPI){
- let [main,worker]=pdfSources23.map(x=>URL.createObjectURL(new Blob([x],{type:'text/javascript'})))
- pdfAPI=await import(main);pdfAPI.GlobalWorkerOptions.workerSrc=worker
+ if(!window.pdfjsLib)throw Error('PDF 组件尚未就绪，请重试')
+ const url=URL.createObjectURL(new Blob([window.pdfWorkerSource],{type:'text/javascript'}))
+ try{window.pdfjsLib.GlobalWorkerOptions.workerPort=new Worker(url)}finally{URL.revokeObjectURL(url)}
+ pdfAPI=window.pdfjsLib
  }
  notice('正在本机读取 PDF…')
  let pdf=await pdfAPI.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,useWorkerFetch:false}).promise

@@ -15,7 +15,7 @@ fs.copyFileSync('dist/Studio-51.0.png','docs/images/studio.png')
 fs.mkdirSync(path.dirname(dest),{recursive:true})
 if(!fs.existsSync(dest)){
  const tmp=fs.mkdtempSync(path.join(root,'releases','stage-'))
- for(const f of [exe,'PulseLab-51.html','Manual.html','engine23.js','pdf23.js','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','eecircuit-engine-LICENSE.txt','pdfjs-dist-LICENSE.txt'])fs.copyFileSync(path.join('dist',f),path.join(tmp,f))
+ for(const f of [exe,'PulseLab-51.html','Manual.html','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll','eecircuit-engine-LICENSE.txt','pdfjs-dist-LICENSE.txt'])fs.copyFileSync(path.join('dist',f),path.join(tmp,f))
  fs.cpSync('examples',path.join(tmp,'examples'),{recursive:true})
  fs.writeFileSync(path.join(tmp,'installed.flag'),label)
  fs.cpSync('dist/Inference',path.join(tmp,'Inference'),{recursive:true,filter:f=>!['node_modules','qwen35.gguf','npm-cache'].includes(path.basename(f))})

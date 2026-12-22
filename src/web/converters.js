@@ -100,7 +100,8 @@ function choose(m){
  $('#precision').hidden=D;$('#axis').textContent=D?'拖动移相角':'拖动频率';$('#bounds').textContent=D?'−90° ～ 90°':'50 ～ 200 kHz'
  Object.assign($('#slider'),{min:fields[axis][3],max:fields[axis][4],step:0.1,value:q[axis]})
  $('#note').textContent=D?'φ > 0 表示原边领先，向副边送电。负值为反向传输。电感电流以原边为准。':'带撇号的量已折算至原边。负载与输出电容使用副边实际值。悬停输入框查看范围。'
- $('#extra').innerHTML=D?'<h3>按功率反求移相</h3><p id=range></p><div class=row><input style="width:42%" aria-label="目标功率 W" type=number value=2000 id=target>W<button onclick="solve()">求解 φ</button></div>':'<h3>谐振频率</h3><p id=res></p><button onclick="setAxis(fr(q.L,q.C))">跳至原边谐振点</button>'
+ $('#extra').innerHTML=D?'<h3>按功率反求移相</h3><p id=range></p><div class=row><input style="width:42%" aria-label="目标功率 W" type=number value=2000 id=target>W<button>求解 φ</button></div>':'<h3>谐振频率</h3><p id=res></p><button>跳至原边谐振点</button>'
+ $('#extra button').onclick=D?solve:()=>setAxis(fr(q.L,q.C))
  series=D?[[[1,'原边桥压','V'],[2,'副边桥压′','V']],[[3,'电感电流','A']],[[4,'副边瞬时功率','W']]]:[[[2,'原边电流','A'],[3,'励磁电流','A'],[4,'整流侧电流′','A']],[[5,'原边电容','V'],...(cl?[[7,'副边电容′','V']]:[])],[[6,'输出电压','V']],[[1,'原边桥压','V']]]
  $('#channel').innerHTML=(D?['双桥电压','电感电流','瞬时功率']:['谐振电流','谐振电容电压','输出纹波','桥臂电压']).map(v=>'<option>'+v+'</option>').join('')
  $('#channel').selectedIndex=D?1:0;setup()
@@ -291,7 +292,8 @@ function plot(){
  }
  $('#meter').innerHTML=measures.join('　　 ')+(text.length?'<br><b>'+text.join('　')+'</b>':'')
  $('#release').hidden=!ref;$('#refinfo').textContent=ref?'灰色虚线 · '+ref.label+'　按实际时间叠加':''
- $('#legend').innerHTML=channels().map(([k,n,u])=>'<button style="--ink:'+palette[k-1]+'" class="'+(selected.includes(k)?'in':'')+'" onclick="toggleCh('+k+')">CH'+k+' '+n+'</button>').join('')
+ $('#legend').innerHTML=channels().map(([k,n,u])=>'<button style="--ink:'+palette[k-1]+'" class="'+(selected.includes(k)?'in':'')+'" data-channel="'+k+'">CH'+k+' '+n+'</button>').join('')
+ for(const b of document.querySelectorAll('#legend [data-channel]'))b.onclick=()=>toggleCh(+b.dataset.channel)
  $('#mark').textContent='游标 '+'AB'[which]
 }
 function toggleCh(k){
@@ -496,7 +498,7 @@ el('sample').onclick=()=>{
  let rows=Array.from({length:300},(_,i)=>plant(i/10,30,i>=60&&i<240?51.75:45,i>=150&&i<240?.16:.08))
  seed=prev;download('DAB_synthetic',cols+'\n'+rows.map(v=>v.join(',')).join('\n'))
 }
-el('out').onclick=()=>download('DAB_'+source+'_log',cols+',source,pred_W,fixed_W,residual_W,L_est_uH,R_est_mohm,L_sim_uH,R_sim_mohm,update_L,update_R,rejected,lambda,adapt\n'+hist.map(x=>[...x.row,source,x.pre,x.fixed,x.e,x.l,x.r,x.lt,x.rt,x.lu,x.ru,x.skip,x.lambda,x.adapt].join(',')).join('\n'))
+el('out').onclick=()=>download('DAB_'+source+'_log',cols+',source,pred_W,fixed_W,residual_W,L_est_uH,R_est_mohm,L_sim_uH,R_sim_mohm,update_L,update_R,rejected,lambda,adapt\n'+hist.map(x=>csvRow51([...x.row,source,x.pre,x.fixed,x.e,x.l,x.r,x.lt,x.rt,x.lu,x.ru,x.skip,x.lambda,x.adapt])).join('\n'))
 el('import').onclick=()=>el('upload').click()
 el('upload').onchange=async e=>{
  let file=e.target.files[0];e.target.value='';if(!file)return
@@ -861,7 +863,7 @@ $('csv').onclick=()=>{
  let p=inputs().map(i=>i.valueAsNumber)
  let lines=[[out.axis,...out.labels,...current.params.map(([n,v,u])=>n+' / '+u)],...out.rows.map(row=>[...row,...p])]
  let a=document.createElement('a');a.download=current.name.replace(/[\\/:*?"<>|]/g,'-')+'.csv'
- a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(row=>csvRow51(row)).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 function run(){
  $('error').textContent='';$('unpin').hidden=!ref

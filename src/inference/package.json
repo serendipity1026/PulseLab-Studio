@@ -1,1 +1,15 @@
-{"name":"pulselab-local-inference","private":true,"type":"module","dependencies":{"@node-llama-cpp/win-x64":"^3.22.4","@node-llama-cpp/win-x64-vulkan":"^3.22.4","node-llama-cpp":"^3.22.4"}}
+{
+  "name": "pulselab-local-inference",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@node-llama-cpp/win-x64": "^3.22.4",
+    "@node-llama-cpp/win-x64-vulkan": "^3.22.4",
+    "node-llama-cpp": "^3.22.4"
+  },
+  "overrides": {
+    "cmake-js": {
+      "tar": "8.1.12"
+    }
+  }
+}

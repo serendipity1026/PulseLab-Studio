@@ -1,4 +1,5 @@
 [
+  "csv",
   "converters",
   "twin",
   "research",
@@ -28,5 +29,6 @@
   "accuracy51",
   "proof51",
   "energy",
-  "updates"
+  "updates",
+  "bindings"
 ]

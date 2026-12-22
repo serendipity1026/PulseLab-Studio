@@ -89,7 +89,7 @@ function draw(){
 function file(ext,content){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));a.download=ResearchDefs[idx][2]+'_'+Date.now()+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
-function csv(rows){file('.csv','\uFEFF'+rows.map(row=>row.join(',')).join('\r\n'))}
+function csv(rows){file('.csv','\uFEFF'+rows.map(row=>csvRow51(row)).join('\r\n'))}
 $('attach').onclick=()=>{choose(4);station.attach(res.model);document.getElementById('dnote').textContent='已加载当前档案的神经补偿，只供对照。历史段含训练样本，继续运行可观察新数据。刷新后清除。'};
 $('data').onclick=()=>csv([res.head,...res.rows])
 $('json').onclick=()=>file('.json',JSON.stringify({version:6,experiment:ResearchDefs[idx][2],params,source,results:res},null,2))

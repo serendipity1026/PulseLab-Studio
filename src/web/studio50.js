@@ -227,7 +227,7 @@ function mountTwin50(host){
   draw('stream50',['out','pred'].map(k=>({name:k==='out'?'观测':'预测',points:history.map(x=>[x.t,x[k]])})),'s / W')
  }
  btn('play50',()=>{if(!rows.length)throw Error('先生成或导入数据');if(index===rows.length)reset();clearInterval(timer);timer=setInterval(()=>{try{advance(Math.ceil(rows.length/200))}catch(e){clearInterval(timer);notice(e.message,true)}},60)})
- btn('pause50',()=>clearInterval(timer));btn('reset50',reset);btn('end50',()=>advance(rows.length));btn('export50',()=>{if(!rows.length)throw Error('请先生成或导入数据。');save('Twin.csv',DT.fields.join(',')+',model,learn\n'+rows.map(r=>[...r.raw,p.m,+r.learn].join(',')).join('\n'),'text/csv')})
+ btn('pause50',()=>clearInterval(timer));btn('reset50',reset);btn('end50',()=>advance(rows.length));btn('export50',()=>{if(!rows.length)throw Error('请先生成或导入数据。');save('Twin.csv',DT.fields.join(',')+',model,learn\n'+rows.map(r=>csvRow51([...r.raw,p.m,+r.learn])).join('\n'),'text/csv')})
  return {setPlan}
 }
 function mountValidation50(host){

@@ -307,7 +307,7 @@ function showStress(){
  $('last').textContent=lastPeriod()
  let rows=[['器件','栅压最低 V','栅压最高 V','管压峰值 V','电流峰值 A','电流 RMS A','开通 %','反向支路 %','导通损耗 W'],...list.map(([id,r])=>[id,r.gmin,r.gmax,r.vpk,r.ipk,r.rms,r.duty,r.reverse,r.loss].map(x=>typeof x==='number'?fmt(x):x))]
  $('stressTable').innerHTML='<table><thead><tr>'+rows[0].map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(r=>'<tr data-transistor="'+r[0]+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
- $('stcsv').onclick=()=>file('-devices.csv','\uFEFF'+rows.map(a=>a.join(',')).join('\r\n'),'text/csv')
+ $('stcsv').onclick=()=>file('-devices.csv','\uFEFF'+rows.map(a=>csvRow51(a)).join('\r\n'),'text/csv')
 }
 $('stressTable').onclick=e=>{
  let tr=e.target.closest('tr[data-transistor]')
@@ -795,7 +795,7 @@ function simulate(){
  }catch(e){clearRun();say(e.message,true)}
 }
 $('go').onclick=simulate
-$('csv').onclick=()=>{if(result)file('.csv','\uFEFF'+['时间_us',...d.probes.map(p=>probeName(p)+'_'+(p.mode==='I'?'A':'V'))].join(',')+'\r\n'+result.rows.map(a=>a.join(',')).join('\r\n'),'text/csv')}
+$('csv').onclick=()=>{if(result)file('.csv','\uFEFF'+csvRow51(['时间_us',...d.probes.map(p=>probeName(p)+'_'+(p.mode==='I'?'A':'V'))])+'\r\n'+result.rows.map(a=>csvRow51(a)).join('\r\n'),'text/csv')}
 function graph(){
  let c=$('scope'),w=c.clientWidth
  if(!result||!live||!w)return

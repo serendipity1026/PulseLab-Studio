@@ -27,9 +27,19 @@ class Studio {
  SetDllDirectory(lib);
  try{Launch();}catch(Exception ex){Fallback(ex);}
  }
+ static readonly string[] References=new string[]{/*REFERENCE_LINKS*/};
+ static bool MainPage(string address){
+  return String.Equals(address,new Uri(page).AbsoluteUri,StringComparison.Ordinal);
+ }
+ static void OpenReference(string address,bool userGesture){
+  if(test||!userGesture||Array.IndexOf(References,address)<0)return;
+  try{Process.Start(new ProcessStartInfo(address){UseShellExecute=true});}
+  catch(System.ComponentModel.Win32Exception){}
+ }
  static void Launch(){
  var window=new StudioWindow(){Text="PulseLab Studio 44.0",BackColor=System.Drawing.Color.FromArgb(12,16,23),Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath)};
  var view=new WebView2(){Dock=DockStyle.Fill,DefaultBackgroundColor=window.BackColor};
+ view.AllowExternalDrop=false;
  window.Controls.Add(view);
  if(test){window.ShowInTaskbar=false;window.Opacity=0;}
  window.Shown+=async (s,e)=>{
@@ -38,6 +48,8 @@ class Studio {
  await view.EnsureCoreWebView2Async(env);
  var core=view.CoreWebView2;
  var updates=new Updates(root,window,msg=>core.PostWebMessageAsString(msg),!test&&sub<0);
+ core.Settings.AreDevToolsEnabled=false;
+ core.Settings.AreHostObjectsAllowed=false;
  core.Settings.AreDefaultContextMenusEnabled=false;
  core.Settings.AreBrowserAcceleratorKeysEnabled=false;
  core.Settings.IsZoomControlEnabled=false;
@@ -45,8 +57,10 @@ class Studio {
  var loop=new BenchLoop(msg=>{try{if(!window.IsDisposed)window.BeginInvoke(new Action(()=>{if(!view.IsDisposed)core.PostWebMessageAsString(msg);}));}catch(InvalidOperationException){}});
  window.FormClosing+=(ss,ee)=>loop.Dispose();
  var telemetry=new Telemetry(msg=>core.PostWebMessageAsString(msg));window.FormClosing+=(s1,e1)=>telemetry.Dispose();core.WebMessageReceived+=(sender,args)=>{
-  if(args.Source!=new Uri(page).AbsoluteUri)return;
-  string action=args.TryGetWebMessageAsString();
+  if(!MainPage(args.Source)||!MainPage(core.Source))return;
+  string action;
+  try{action=args.TryGetWebMessageAsString();}catch(ArgumentException){return;}
+  if(String.IsNullOrEmpty(action))return;
   if(action!=null&&action.StartsWith("update:")){window.BeginInvoke(new Action(()=>updates.Handle(action.Substring(7))));return;}
   if(action=="manual"){Process.Start(Path.Combine(root,"Manual.html"));return;}
   window.BeginInvoke(new Action(()=>{if(action.StartsWith("pluswin:")){int j;if(int.TryParse(action.Substring(8),out j)&&j>=0&&j<28)Process.Start(Application.ExecutablePath,"--view "+j);}else if(action=="plusprint")core.ShowPrintUI();else if(action.StartsWith("chat:"))chat.Handle(action.Substring(5));else if(action.StartsWith("bench:"))loop.Handle(action);else if(action.StartsWith("dt:"))telemetry.Handle(action);else window.Command(action);}));
@@ -54,10 +68,30 @@ class Studio {
  window.Resize+=(sender,args)=>{if(!window.IsDisposed&&!view.IsDisposed)core.PostWebMessageAsString(window.WindowState==FormWindowState.Maximized?"restore":"expand");};
  await core.AddScriptToExecuteOnDocumentCreatedAsync("window.studioDesktop=true;window.studioAiIssue="+new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(LocalChat.Missing()));
 
- core.NavigationStarting+=(o,a)=>{if(a.Uri.StartsWith("https://")){a.Cancel=true;if(!test)Process.Start(a.Uri);}};
+ core.NavigationStarting+=(o,a)=>{
+  if(MainPage(a.Uri))return;
+  a.Cancel=true;OpenReference(a.Uri,a.IsUserInitiated&&!a.IsRedirected);
+ };
+ core.FrameNavigationStarting+=(o,a)=>{a.Cancel=a.Uri!="about:srcdoc"&&a.Uri!="about:blank";};
+ core.NewWindowRequested+=(o,a)=>{a.Handled=true;OpenReference(a.Uri,a.IsUserInitiated);};
  core.NavigationCompleted+=async (o,a)=>{
+ if(!a.IsSuccess||!MainPage(core.Source))return;
  if(sub>=0){await core.ExecuteScriptAsync("Pro.open("+sub+")");sub=-1;}
  if(!test){updates.Handle("start");return;}
+ if(stage=="security"){
+  bool locked=!view.AllowExternalDrop&&!core.Settings.AreDevToolsEnabled&&!core.Settings.AreHostObjectsAllowed&&!core.Settings.AreBrowserAcceleratorKeysEnabled;
+  if(!locked||MainPage("about:blank")||MainPage("http://localhost/")||MainPage(new Uri(Path.Combine(root,"Manual.html")).AbsoluteUri))Environment.Exit(96);
+  string ok=await core.ExecuteScriptAsync("!!window.engine23 && !!window.pdfjsLib && !!document.querySelector(\u0027meta[http-equiv=Content-Security-Policy]\u0027) && !!document.getElementById(\u0027buck\u0027).contentDocument.querySelector(\u0027#controls input\u0027)");
+  if(ok!="true")Environment.Exit(97);
+  bool denied=false,popup=false;
+  core.NavigationStarting+=(sender,e2)=>{if(e2.Uri=="about:blank")denied=e2.Cancel;};
+  core.NewWindowRequested+=(sender,e2)=>{if(e2.Uri=="about:blank")popup=e2.Handled;};
+  await core.ExecuteScriptAsync("window.open(\u0027about:blank\u0027,\u0027_blank\u0027);void 0");
+  await System.Threading.Tasks.Task.Delay(300);
+  core.Navigate("about:blank");
+  for(int n=0;n<30&&(!denied||!popup);n++)await System.Threading.Tasks.Task.Delay(100);
+  Environment.Exit(denied&&popup&&MainPage(core.Source)?0:98);
+ }
  if(stage=="update"){
   await core.ExecuteScriptAsync("document.getElementById('plUpdate').click()");
   await System.Threading.Tasks.Task.Delay(400);

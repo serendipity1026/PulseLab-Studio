@@ -392,8 +392,8 @@ function file(ext,s){
 $('template').onclick=()=>{try{
  let f=DT.simulator(p);file('_synthetic.csv',keys+',model\n'+Array.from({length:300},(_,i)=>[...f(i,p.cmd,i>=60&&i<240,i>=150&&i<240),p.m].join(',')).join('\n'))
 }catch(e){note(e.message)}}
-$('export').onclick=()=>file('_'+source+'.csv',keys+',prediction_W,baseline_W,residual_W,'+(p.m?'power_ratio':'L_uH')+',R_mohm,thermal_C,rejected,learn,model,origin\n'+run.rows.map(a=>[...a.raw,a.pred,a.base,a.err,a.estimate,a.res,a.T,+a.skip,+a.learn,p.m,source].join(',')).join('\n'))
-$('events').onclick=()=>file('_events.csv','\uFEFFt_s,event\n'+run.events.map(a=>a.t+','+a.msg).join('\n'))
+$('export').onclick=()=>file('_'+source+'.csv',keys+',prediction_W,baseline_W,residual_W,'+(p.m?'power_ratio':'L_uH')+',R_mohm,thermal_C,rejected,learn,model,origin\n'+run.rows.map(a=>csvRow51([...a.raw,a.pred,a.base,a.err,a.estimate,a.res,a.T,+a.skip,+a.learn,p.m,source])).join('\n'))
+$('events').onclick=()=>file('_events.csv','\uFEFFt_s,event\n'+run.events.map(a=>csvRow51([a.t,a.msg])).join('\n'))
 $('report').onclick=()=>{
  let s=run.stats(),a=run.rows.at(-1)
  file('_report.txt',['PulseLab Studio 44.0 · 数字孪生实验报告',new Date().toLocaleString(),p.name+' / '+types[p.m],names[source]+' '+origin,'记录时间 '+fmt(run.rows[0].t,3)+' 至 '+fmt(a.t,3)+' s','累计有效输入 '+s.count+' 帧，当前窗口 '+run.rows.length+' 帧，格式拒收 '+bad+' 帧，间隔推算缺帧 '+s.gapCount+' 帧，跳过异常 '+s.skipped+' 帧','固定 RMSE '+fmt(s.fixed)+' W，在线 RMSE '+fmt(s.online)+' W，MAE '+fmt(s.mae)+' W，最大绝对偏差 '+fmt(s.peak)+' W','累计能量 '+fmt(s.energy,5)+' Wh，末帧模型估温 '+fmt(a.T)+' °C',(p.m?'功率倍率 '+fmt(a.estimate,5):'等效电感 '+fmt(a.estimate)+' μH')+'，损耗等效电阻 '+fmt(a.res)+' mΩ',run.rows.length>=20?validate():'不足 20 帧，未做独立时段验证。','仅为监测记录。功率倍率不唯一对应器件参数，模拟数据不证明实物精度。','设备档案',JSON.stringify(p,null,2),'事件记录（最近 2000 条）',...run.events.map(a=>fmt(a.t,4)+' s '+a.msg)].join('\r\n'))

@@ -83,7 +83,8 @@ function shellTab(m){
  const tab=document.getElementById('tabs')
  document.getElementById('route14').textContent=names[m]
  document.getElementById('group14').textContent=m<4?'拓扑仿真':'工作空间'
- tab.innerHTML=[9,10,7,8,5,4,6,0,1,2,3].map(i=>(i===9?'<small>工作空间</small>':i===0?'<small>拓扑仿真</small>':'')+'<button title="'+names[i]+'" aria-label="'+names[i]+'" '+(i===m?'aria-current="page" class="active"':'')+' onclick="choose('+i+')">'+glyph(i)+'<span>'+names[i]+'</span></button>').join('')
+ tab.innerHTML=[9,10,7,8,5,4,6,0,1,2,3].map(i=>(i===9?'<small>工作空间</small>':i===0?'<small>拓扑仿真</small>':'')+'<button title="'+names[i]+'" aria-label="'+names[i]+'" '+(i===m?'aria-current="page" class="active"':'')+' data-index="'+i+'">'+glyph(i)+'<span>'+names[i]+'</span></button>').join('')
+ for(const b of tab.querySelectorAll('button[data-index]'))b.onclick=()=>choose(+b.dataset.index)
 }
 function polishStudio(){
  const id=k=>document.getElementById(k)

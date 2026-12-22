@@ -34,13 +34,32 @@ assert(html.includes('const Pro='))
 const write = (file, value) => fs.writeFileSync('dist/' + file, value)
 fs.mkdirSync('dist/Inference', {recursive:true})
 const release=require('./manual.cjs')
-write('PulseLab-51.html', html.replaceAll('PulseLab Studio 44.0','PulseLab Studio '+release.label).replace('PulseLab <b>44.0</b>','PulseLab <b>'+release.label+'</b>').replace('id=ver>44.0','id=ver>'+release.label).replace('<b>'+release.label+'</b>', '<b title="'+release.label+'">'+release.version+'</b>'))
+const versioned=html.replaceAll('PulseLab Studio 44.0','PulseLab Studio '+release.label).replace('PulseLab <b>44.0</b>','PulseLab <b>'+release.label+'</b>').replace('id=ver>44.0','id=ver>'+release.label).replace('<b>'+release.label+'</b>', '<b title="'+release.label+'">'+release.version+'</b>')
 const engine = read('node_modules/eecircuit-engine/dist/eecircuit-engine.mjs').trim()
 const marker = 'export { o as Simulation };'
 assert(engine.includes(marker), 'Unexpected engine export. Restore package-lock.json and run npm ci.')
-write('engine23.js', 'window.engine23=' + JSON.stringify(engine.replace(marker, 'const Simulation=o;')))
-const pdf = ['pdf', 'pdf.worker'].map(name => read('node_modules/pdfjs-dist/build/' + name + '.min.mjs'))
-write('pdf23.js', 'window.pdfSources23=' + JSON.stringify(pdf))
+// Chromium cannot enforce subresource integrity for sibling file:// scripts.
+// Embed local assets, authorize their final byte sequences and keep workers isolated.
+const literal=value=>JSON.stringify(value).replaceAll('<','\\u003c')
+const worker=read('node_modules/pdfjs-dist/build/pdf.worker.min.mjs')
+const workerExport='export{WorkerMessageHandler};'
+assert(worker.trimEnd().endsWith(workerExport),'Review changed PDF.js worker format')
+// A classic worker works from a file origin without importing any blob modules.
+const workerCode=worker.replace(workerExport,'').replaceAll('import.meta.url','self.location.href')
+new Script(workerCode,{filename:'PDFWorker.js'})
+const libraries='window.engine23='+literal(engine.replace(marker,'const Simulation=o;'))+';\nwindow.pdfWorkerSource='+literal(workerCode)+';'
+const pdf=read('node_modules/pdfjs-dist/build/pdf.min.mjs')
+assert(!/<\/script/i.test(pdf))
+const page=versioned.replace('<!-- LOCAL_LIBRARIES -->',()=>'<script>'+libraries+'</script><script type="module">'+pdf+'</script>')
+function scripts(source,count){
+ const found=[...source.matchAll(/<script(?: type="module")?>([\s\S]*?)<\/script>/gi)]
+ assert.equal(found.length,count,'Review newly added script elements')
+ return found.map(m=>m[1])
+}
+const sources=[...scripts(page,3),...scripts(assets.BUCK_HTML,1)]
+const hashes=sources.map(code=>"'sha256-"+require('node:crypto').createHash('sha256').update(code).digest('base64')+"'")
+assert(page.includes('__SCRIPT_HASHES__'))
+write('PulseLab-51.html',page.replace('__SCRIPT_HASHES__',hashes.join(' ')))
 for (const name of ['eecircuit-engine', 'pdfjs-dist']) {
   fs.copyFileSync('node_modules/' + name + '/LICENSE', 'dist/' + name + '-LICENSE.txt')
 }

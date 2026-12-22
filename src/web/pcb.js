@@ -309,7 +309,7 @@ function smdLayers(head,files,xy){
  src.splice(3,0,...defs);files[key]=[...src,...draw,'M02*'].join('\n')
  }
  }
- files['Placement.csv']=['Ref,Footprint,Side,X_mm,Y_mm,CCW_top_deg,PhysicalPins',...positions().map(a=>a.join(','))].join('\n')
+ files['Placement.csv']=['Ref,Footprint,Side,X_mm,Y_mm,CCW_top_deg,PhysicalPins',...positions().map(a=>csvRow51(a))].join('\n')
 }
 
 

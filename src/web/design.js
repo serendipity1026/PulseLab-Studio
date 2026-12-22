@@ -354,7 +354,7 @@ function csv(wave){
  if(wave){for(let row of cycle(j))a.push([name,...row])}
  else for(let z of (j?result.best:result.base).rows)a.push([name,z.v,z.load,z.L,z.f,z.target,z.P,z.vo,z.cmd,z.rms,z.pk,z.margin,z.ripple,z.bal,z.problem.join('、')||'通过'])
  }
- file(wave?'wave.csv':'cases.csv','\uFEFF'+a.map(r=>r.join(',')).join('\r\n'))
+ file(wave?'wave.csv':'cases.csv','\uFEFF'+a.map(r=>csvRow51(r)).join('\r\n'))
 }
 function report(){
  let {o,base,best,count,tests}=result
