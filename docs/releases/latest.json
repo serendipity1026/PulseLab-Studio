@@ -1,0 +1,15 @@
+{
+  "draft": false,
+  "prerelease": false,
+  "tag_name": "v51.0.4-standard",
+  "body": "<!-- pulselab-update-v1 3deeeda060a813766d1dcf3c5a51a322f6ad593ee08ad53e6e04de21b20b6c06 wy+HtWAPLN+zOk9qxg7oHXHLNlTWbsCFsvLkZt5IYWyQmYlRDR3zahFgkeu04Y7ICdzBB2Z/QXquMZ6oskJ5Hb0j4nz+D211G7X0YLHCyo1Xyuu5vIDmJ4UP82ew42ClkjVXVDDS+nTBxB5Ms8LCVmlKftfaEZ1yATZXRAegKDQ83w1S2Wz7zyxFG09NkIcWO0g9PYcOufGuqjFjzPV0sS0mMehBwFPoNeFNEkUsl1CCbWwADFm/EFZVJw1fRe0bpSlX6cPFPikOgygvRWXyvoy+9mI+RDvhgTC8urNIChR8hHAhs9YarXIy8vGwcxVeEs66/zQkDqjb8/nX0sojpW32UeVPxUyRt073cKUlhZhbpj0OWCHxEX47GE0PMZYE/de9js9n9GzGKS7nFtdP6P7kjq8WAEWL7V9gWaoOCK0Ye0CMN76St5CdpYeVhdOQi3hw1aMen+kuG7/L3dyD5B7EtFpNW5PFQShnlZRs5y+m4Gz8o04Xi2Gu+6x9Rryn -->",
+  "assets": [
+    {
+      "name": "PulseLab-Studio-51.0.4-Windows-x64.zip",
+      "state": "uploaded",
+      "size": 17883166,
+      "browser_download_url": "https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.4-standard/PulseLab-Studio-51.0.4-Windows-x64.zip",
+      "digest": "sha256:3deeeda060a813766d1dcf3c5a51a322f6ad593ee08ad53e6e04de21b20b6c06"
+    }
+  ]
+}
