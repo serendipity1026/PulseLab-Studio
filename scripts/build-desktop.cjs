@@ -32,9 +32,13 @@ const app=source.findIndex(f=>f.endsWith('App.cs'))
 const host=fs.readFileSync(source[app],'utf8').replace('PulseLab Studio 44.0','PulseLab Studio '+require('./manual.cjs').label)
 source[app]=path.resolve('.cache/App.cs')
 fs.writeFileSync(source[app],host)
+const update=source.findIndex(f=>f.endsWith('Updates.cs'))
+const client=fs.readFileSync(source[update],'utf8').replace('__PL_VERSION__',require('../package.json').version).replace('__PL_PUBLIC__',require('./update-public.json').xml)
+source[update]=path.resolve('.cache/Updates.cs')
+fs.writeFileSync(source[update],client)
 run('Microsoft.NET/Framework64/v4.0.30319/csc.exe', [
   '/nologo','/codepage:65001','/target:winexe','/platform:x64','/win32icon:'+path.resolve('assets/PulseLab.ico'),
-  '/out:'+path.resolve('dist/PulseLab-Studio-51.0.exe'),'/reference:System.Web.Extensions.dll',
+  '/out:'+path.resolve('dist/PulseLab-Studio-51.0.exe'),'/reference:System.Web.Extensions.dll','/reference:System.IO.Compression.dll',
   ...files.slice(0,2).map(f=>'/reference:'+path.resolve('dist',path.basename(f))),...source
 ])
 console.log('Built dist/PulseLab-Studio-51.0.exe')

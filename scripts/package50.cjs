@@ -45,7 +45,7 @@ for(const f of fs.readdirSync(tmp,{recursive:true})){
 }
 const install=path.resolve(tmp+'-test/releases/'+version+'-'+id)
 signing.processFile(path.join(install,'PulseLab-Studio-51.0.exe'),true)
-for(const stage of ['standard','pilot','v50','v51','store','reopen']){
+for(const stage of ['update','standard','pilot','v50','v51','store','reopen']){
  exec(path.join(install,'PulseLab-Studio-51.0.exe'),['--test',stage],{windowsHide:true,timeout:150000,stdio:'inherit'})
  console.log('Installed standard passed '+stage)
 }

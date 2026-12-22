@@ -126,9 +126,40 @@ class Setup {
    if(guide)try{Process.Start(Path.Combine(dest,"Manual.html"));}catch{Alert("请手动打开安装目录中的 UserGuide.pdf。");}
   }
  }
+ static void Update(string previous,bool open,bool test){
+  var old=new DirectoryInfo(Path.GetFullPath(previous));
+  var releases=old.Parent;
+  if(releases==null||releases.Name!="releases"||releases.Parent==null||
+     !File.Exists(Path.Combine(old.FullName,"installed.flag"))||!File.Exists(Path.Combine(old.FullName,App))||
+     !System.Text.RegularExpressions.Regex.IsMatch(old.Name,@"^\d+\.\d+\.\d+-[0-9a-f]{10}$"))
+    throw new IOException("无法识别原安装目录。");
+  string root=releases.Parent.FullName;
+  var next=new Version("__VERSION__");
+  if(new Version(old.Name.Split('-')[0])>=next)throw new IOException("已阻止相同版本或降级安装。");
+  var dest=Path.Combine(releases.FullName,Build);
+  using(var mutex=new System.Threading.Mutex(false,@"Local\PulseLab.Studio.Standard.Upgrade")){
+   if(!mutex.WaitOne(0))return;
+   try{
+    foreach(var item in releases.GetDirectories()){
+     Version installed;
+     if(Version.TryParse(item.Name.Split('-')[0],out installed)&&installed>=next&&File.Exists(Path.Combine(item.FullName,"installed.flag")))return;
+    }
+    Extract(dest);
+    if(!Runtime(dest))throw new IOException("新版需要 WebView2，请修复运行时后手动启动。");
+    var desk=test?Path.Combine(root,"快捷方式"):Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+    if(String.IsNullOrEmpty(desk))throw new IOException("无法定位桌面。");
+    Directory.CreateDirectory(desk);
+    Link(desk,"PulseLab Studio 使用说明书","Manual.html",dest);
+    Link(desk,"PulseLab Studio",App,dest);
+   }finally{mutex.ReleaseMutex();}
+  }
+  if(open&&!test)Process.Start(new ProcessStartInfo(Path.Combine(dest,App)){WorkingDirectory=dest,UseShellExecute=false});
+ }
+
  [STAThread] static int Main(string[] args){
-  bool test=args.Length==2&&args[0]=="--verify";
+  bool test=args.Length==2&&(args[0]=="--verify"||args[0]=="--verify-update");
   try{
+   if(args.Length==2&&(args[0]=="--verify-update"||args[0]=="--update"||args[0]=="--update-open")){Update(args[1],args[0]=="--update-open",test);return 0;}
    if(test){Install(Path.GetFullPath(args[1]),true,true,false);return 0;}
    Application.EnableVisualStyles();
    var form=new Form{Text=Title+"  安装",Font=new Font("Microsoft YaHei UI",10),ClientSize=new Size(610,360),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,StartPosition=FormStartPosition.CenterScreen,BackColor=Color.White,Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath)};
@@ -151,6 +182,6 @@ class Setup {
    };
    form.Controls.AddRange(new Control[]{path,browse,links,read,go,cancel});form.CancelButton=cancel;form.AutoScaleMode=AutoScaleMode.Dpi;
    form.ShowDialog();return 0;
-  }catch(Exception e){if(!test)Alert(e.Message);else Console.Error.WriteLine(e);return 1;}
+  }catch(Exception e){if(!test)Alert(e.Message+"\n若升级失败，原目录仍可打开。请检查安装目录与桌面快捷方式。");else Console.Error.WriteLine(e);return 1;}
  }
 }

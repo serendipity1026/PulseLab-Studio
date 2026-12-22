@@ -37,6 +37,7 @@ class Studio {
  var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(!test && File.Exists(Path.Combine(root,"installed.flag")) ? Path.GetFullPath(Path.Combine(root,@"..\..")) : root,test?"TestData44":"StudioData44"),null);
  await view.EnsureCoreWebView2Async(env);
  var core=view.CoreWebView2;
+ var updates=new Updates(root,window,msg=>core.PostWebMessageAsString(msg),!test&&sub<0);
  core.Settings.AreDefaultContextMenusEnabled=false;
  core.Settings.AreBrowserAcceleratorKeysEnabled=false;
  core.Settings.IsZoomControlEnabled=false;
@@ -46,6 +47,7 @@ class Studio {
  var telemetry=new Telemetry(msg=>core.PostWebMessageAsString(msg));window.FormClosing+=(s1,e1)=>telemetry.Dispose();core.WebMessageReceived+=(sender,args)=>{
   if(args.Source!=new Uri(page).AbsoluteUri)return;
   string action=args.TryGetWebMessageAsString();
+  if(action!=null&&action.StartsWith("update:")){window.BeginInvoke(new Action(()=>updates.Handle(action.Substring(7))));return;}
   if(action=="manual"){Process.Start(Path.Combine(root,"Manual.html"));return;}
   window.BeginInvoke(new Action(()=>{if(action.StartsWith("pluswin:")){int j;if(int.TryParse(action.Substring(8),out j)&&j>=0&&j<28)Process.Start(Application.ExecutablePath,"--view "+j);}else if(action=="plusprint")core.ShowPrintUI();else if(action.StartsWith("chat:"))chat.Handle(action.Substring(5));else if(action.StartsWith("bench:"))loop.Handle(action);else if(action.StartsWith("dt:"))telemetry.Handle(action);else window.Command(action);}));
  };
@@ -55,7 +57,13 @@ class Studio {
  core.NavigationStarting+=(o,a)=>{if(a.Uri.StartsWith("https://")){a.Cancel=true;if(!test)Process.Start(a.Uri);}};
  core.NavigationCompleted+=async (o,a)=>{
  if(sub>=0){await core.ExecuteScriptAsync("Pro.open("+sub+")");sub=-1;}
- if(!test)return;
+ if(!test){updates.Handle("start");return;}
+ if(stage=="update"){
+  await core.ExecuteScriptAsync("document.getElementById('plUpdate').click()");
+  await System.Threading.Tasks.Task.Delay(400);
+  var ok=await core.ExecuteScriptAsync("document.getElementById('plUpdateBox').open && document.getElementById('plUpdateMsg').textContent.includes('主窗口') && document.getElementById('plUpdate').getBoundingClientRect().right<=innerWidth");
+  Environment.Exit(ok=="true"?0:95);
+ }
  if(stage=="standard"){
  var ok=await core.ExecuteScriptAsync("!!window.studioAiIssue && document.getElementById('qfast').classList.contains('on') && !document.getElementById('ptext').closest('[hidden]')");
  if(ok!="true")Environment.Exit(93);

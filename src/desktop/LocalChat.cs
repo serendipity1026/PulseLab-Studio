@@ -26,9 +26,26 @@ class LocalChat:IDisposable{
   }
   return null;
  }
+ static string RuntimeDir(string dir,string shared){
+  const string module=@"node_modules\node-llama-cpp\package.json";
+  if(File.Exists(Path.Combine(dir,module))||dir==shared)return dir;
+  if(File.Exists(Path.Combine(shared,"local.mjs"))&&File.Exists(Path.Combine(shared,module)))return shared;
+  // Standard users may have installed npm dependencies next to a previous, identical loader.
+  try{
+   string releases=Path.GetFullPath(Path.Combine(dir,@"..\.."));
+   foreach(string previous in Directory.GetDirectories(releases)){
+    string candidate=Path.Combine(previous,"Inference");
+    if(!File.Exists(Path.Combine(previous,"installed.flag"))||!File.Exists(Path.Combine(candidate,module)))continue;
+    if(File.ReadAllText(Path.Combine(candidate,"local.mjs"))==File.ReadAllText(Path.Combine(dir,"local.mjs"))&&
+       File.ReadAllText(Path.Combine(candidate,"package-lock.json"))==File.ReadAllText(Path.Combine(dir,"package-lock.json")))return candidate;
+   }
+  }catch(IOException){}catch(UnauthorizedAccessException){}
+  return dir;
+ }
  internal static string Missing(){
   var dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Inference");
   var weights=File.Exists(Path.Combine(dir,"..","installed.flag"))?Path.GetFullPath(Path.Combine(dir,@"..\..\..\Inference")):dir;
+  dir=RuntimeDir(dir,weights);
   if(!File.Exists(Path.Combine(weights,"qwen35.gguf")))return "未配置 Qwen3.5 权重";
   if(!File.Exists(Path.Combine(dir,"local.mjs"))||!File.Exists(Path.Combine(dir,@"node_modules\node-llama-cpp\package.json")))return "缺少本地推理依赖";
   if(NodePath()==null)return "未找到 Node.js";
@@ -38,6 +55,7 @@ class LocalChat:IDisposable{
   var missing=Missing();if(missing.Length!=0)throw new Exception(missing);
   var dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Inference");
   var weights=File.Exists(Path.Combine(dir,"..","installed.flag"))?Path.GetFullPath(Path.Combine(dir,@"..\..\..\Inference")):dir;
+  dir=RuntimeDir(dir,weights);
   var info=new ProcessStartInfo(NodePath(),"local.mjs"){
    WorkingDirectory=dir,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,UseShellExecute=false,
    RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=new UTF8Encoding(false)};

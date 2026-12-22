@@ -72,3 +72,11 @@ $p.ExitCode
 在构建用户的“个人”证书库中接入证书，私钥由 Windows 或硬件提供程序管理。设置环境变量 `PULSELAB_SIGN_THUMBPRINT` 为证书指纹，使用 40 个十六进制字符。SignTool 未加入 PATH 时，将 `PULSELAB_SIGNTOOL` 设为微软签名的 signtool.exe 完整路径。另设 `PULSELAB_REQUIRE_SIGNATURE=1` 可在缺少证书时阻止发布。不要把密钥、令牌、密码或证书文件提交到仓库。
 
 运行 `npm run desktop`。打包时先对主程序副本签名，再生成安装清单，最后签安装程序。正式签名使用 SHA-256 和 DigiCert RFC 3161 时间戳。安装验证时检查解包后的主程序，上传前从实际 ZIP 再次提取安装器核验。已配置签名时，证书、信任链、时间戳或签名验证失败均会中止。测试证书仅限本地实验，正式构建不会调用 LocalTest。更换签名身份后应递增版本，不要重发相同标签。历史版本的签名状态不随配置改变。
+
+## 桌面自动更新
+
+V51.0.4 起，每次主窗口启动时默认读取本仓库 `docs/releases/latest.json`，网络失败时尝试 GitHub Releases 的 latest 接口。只处理比本机新的 Windows x64 正式标准包。应用只接受内置仓库与文件名，使用内置公钥验证版本和 ZIP 摘要签名，再验证实际 ZIP。安装只在正常退出或用户确认重启时进行。旧程序保留在 releases 中。安装根目录中的 `updates.off` 记录关闭自动更新的选择。
+
+发布机使用当前用户 CNG 密钥 `PulseLab.Studio.Standard.Updates.v1`。公钥在 `scripts/update-public.json`。私钥不可导出，必须保留原 Windows 用户密钥。重装系统或更换密钥前应先向旧客户端发布带新信任配置的过渡版本。丢失密钥后旧客户端需要手动安装新版本。更新校验与 Windows Authenticode 签名分开管理。
+
+修改 package.json 与锁文件中的版本号，更新 docs/experiments.md 的补丁说明，使用已配置的 `npm run desktop` 发布。发布器会用实际客户端校验代码检查新包和异常样本，发布后同步中英文 README 及签名清单。发布完成后运行 `node scripts/check-update.cjs` 从公开渠道复验，不需要 GitHub 账号。

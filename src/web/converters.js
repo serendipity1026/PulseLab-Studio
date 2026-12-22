@@ -928,6 +928,7 @@ return {show(){if($('home').hidden)$('back').click();window.scrollTo(0,0)},db,op
  const send=s=>wv.postMessage(s)
  for(let [b,s] of [['wClose','close'],['wMax','max'],['wMin','min']])id(b).onclick=()=>send(s)
  wv.addEventListener('message',e=>{
+ if(e.data!=='restore'&&e.data!=='expand')return
  let normal=e.data!=='restore',b=id('wMax')
  b.title=normal?'最大化':'还原';b.setAttribute('aria-label',b.title)
  b.querySelector('path').setAttribute('d',normal?'M3 3h10v10H3z':'M2 5h9v9H2zM5 5V2h9v9h-3')

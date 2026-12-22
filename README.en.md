@@ -10,14 +10,14 @@ A Windows workbench for designing power converters, testing switch-level circuit
 Extract the ZIP, then run `PulseLab-Studio-51.0.3-x64-Setup.exe`. The standard edition excludes Qwen weights and inference dependencies.
 <!-- /standard-download -->
 
-**V51.0.3 is unsigned.** Verify the ZIP SHA-256 on the release page. This patch fixes Unicode shortcuts on English Windows and the collapsed-sidebar storage check. Allow the WebView2 download when prompted.
+**The installer has no Windows code signature.** Check the release ZIP SHA-256 before installing. Users on V51.0.3 or earlier should export their projects, close Studio and install once into the same root. Use 更新 in the main window to check manually or opt out. By default Studio checks at launch, verifies the update signature and ZIP hash, then installs on normal exit. Reopen using the desktop shortcut.
 
 V51.0.2 respects frozen samples during validation and clears old results after seeking. The experiment planner honors explicit transistor types and primary current limits and flags unsupported reverse operation. The standard ZIP includes the illustrated guide in PDF and HTML.
 
 The V51.0.1 standard package opens Quick Check when local AI is unavailable. This patch validates design requests and replay CSVs and clears stale results after thermal edits.
 
 <!-- release -->
-**Build 51.0.3 · b92f831b33** · 28 tools · [User guide](docs/manual.md)
+**Build 51.0.4 · a9ae9fae85** · 28 tools · [User guide](docs/manual.md)
 
 SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪生实验 · 代码生成 · 工程管理 · 双脉冲 · 原理图 · 自主实验 · 磁场分析 · PCB / EMI · 电热联合 · 数字控制 · 虚拟仪器 · 设备群 · 器件库 · 数值验证 · 工作空间 · 器件模型 · 三维电磁 · PCB 设计 · GPU 瞬态 · 材料装配 · 辐射方向图 · S 参数 · 一键实验室
 <!-- /release -->
