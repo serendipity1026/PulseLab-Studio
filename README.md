@@ -23,9 +23,9 @@ SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪
 ## 下载安装 · Windows x64
 
 <!-- standard-download -->
-[下载 V51.0.5 标准安装包](https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.5-standard/PulseLab-Studio-51.0.5-Windows-x64.zip) · [版本与校验信息](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.5-standard)
+[下载 V51.0.6 标准安装包](https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.6-standard/PulseLab-Studio-51.0.6-Windows-x64.zip) · [版本与校验信息](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.6-standard)
 
-完整解压 ZIP，运行 `PulseLab-Studio-51.0.5-x64-Setup.exe`，按提示选择安装目录。安装后从桌面启动 PulseLab Studio，选择「一键实验室 → 交叉验证 → 运行标准测试」。
+完整解压 ZIP，运行 `PulseLab-Studio-51.0.6-x64-Setup.exe`，按提示选择安装目录。安装后从桌面启动 PulseLab Studio，选择「一键实验室 → 交叉验证 → 运行标准测试」。
 <!-- /standard-download -->
 
 **安全更新**　网页脚本按构建哈希放行，桌面端限制导航，CSV 导出防止公式文本被直接执行。自配推理环境请按[补丁说明](docs/experiments.md)更新可选依赖。

@@ -1,15 +1,15 @@
 {
   "draft": false,
   "prerelease": false,
-  "tag_name": "v51.0.5-standard",
-  "body": "<!-- pulselab-update-v1 e32176c932b0130180fb238923005204cb054babeb74abe7a83d061028abb97c qz1mxD852RQkq5lAZM8+jZLKMABEvUoWaxO2Z10l2g9zN9SsBcobiCvOifv587UGy0IrTWJ/hfz1ANNg1LdxIerBD7r+LtsyCiUFqq+m3BDOM6bNK7cYNclSKDaf+x2/RurTNjECEvZY2tGlv9xXLq0HmQyMC7TzHVnfwDNQD58ND6e/uk7epju9TEBY/V+7qWKN1n+19Orn3z+EG64COKxl50tEFqG1BKoDEE9BVX1gE+UdJZ1J8sVPJcs+Q1NH99hwyVmp4Y75U9qI9KBCz9CV8PgXIHQ1eUy0gBK+gp1U3woryB9b9zSbsfPZxLYu2tv1P5Od+SbvOgdksqJHH+JqcG7PCY3n+oDIcEuoiEIHN39UKxKZ6hOLowkl8edqj3H0RRohNMoMCx6XBdOPv96a7B1h1F8T4koay1H+fMOc+EIWJ8uidAmKcOAYF4wxineTBvRi6wvUA5NwTnk0u39D0K+FHej61Z0/25XltoUneLwQBB0Y20NEixyl4iuJ -->",
+  "tag_name": "v51.0.6-standard",
+  "body": "<!-- pulselab-update-v1 9b4fc56205626d187504dc8378d22a0dc3c454f8ddc2161232c6e72c89d80d63 DnAp4OkX7CUrf9Eq4jMa2+txVVk6A0+hlPPOhFF9hwKMkpV+StJLXKz5KpAMQDC0B+OSgC7mDr4i/zDU2aIqefe9g/HRV/qX/gSmkW8NewaDbHX/1BaGgRnUOu70xvzIZqlLYM+iT3RnUJlwmegiGd3EKq/ouSJnnBdIvch+QiCtf8TzThJZixD0dnveXOajnq0aCUq2daBz8V4SL/Cz2e49/QGSbP5/9eQu0ln2dMxyHSCTKZX7lc6noBugn+/BOM2tCyxxXrJYhp3wuacrUkfa82B07uJkHlbAzPfVRB2BLeLsSN6FyD0MuGGqbwzDX/MlVN9KkUZc/o9UIs+rLYb1O/L0Vogk733yFOTal/GStO42RrrhbK9iHN8qu4saO1uBrEt9K5ZYtG2DO+QWzm0C4ULN7s9bEhjLP5RrdUfJUUVXDGpjf7w4X9dnE5r0VLe13SMHz9jHJ4BbQp+mJRtxhSOIauF5pZ0R/QR20DEKL2+1ScNpXJ7VTaxWyak7 -->",
   "assets": [
     {
-      "name": "PulseLab-Studio-51.0.5-Windows-x64.zip",
+      "name": "PulseLab-Studio-51.0.6-Windows-x64.zip",
       "state": "uploaded",
-      "size": 17881120,
-      "browser_download_url": "https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.5-standard/PulseLab-Studio-51.0.5-Windows-x64.zip",
-      "digest": "sha256:e32176c932b0130180fb238923005204cb054babeb74abe7a83d061028abb97c"
+      "size": 17886608,
+      "browser_download_url": "https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.6-standard/PulseLab-Studio-51.0.6-Windows-x64.zip",
+      "digest": "sha256:9b4fc56205626d187504dc8378d22a0dc3c454f8ddc2161232c6e72c89d80d63"
     }
   ]
 }
