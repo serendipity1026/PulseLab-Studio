@@ -20,7 +20,9 @@ test('Built shell authorizes just the shipped scripts, including the Buck frame'
  if(!fs.existsSync(file))return t.skip('Run npm run build first')
  const html=read(file),buck=read('src/web/buck.html')
  const csp=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)[1]
- for(const policy of ["default-src 'none'","connect-src data:","base-uri 'none'","script-src-attr 'none'","worker-src blob:","form-action 'none'","object-src 'none'"])assert(csp.split('; ').includes(policy))
+ for(const policy of ["default-src 'none'","base-uri 'none'","script-src-attr 'none'","worker-src blob:","form-action 'none'","object-src 'none'"])assert(csp.split('; ').includes(policy))
+ const connections=csp.split(';').map(s=>s.trim()).filter(s=>s.startsWith('connect-src '))
+ assert.deepEqual(connections,['connect-src data: ws://127.0.0.1:* ws://localhost:* wss://127.0.0.1:* wss://localhost:*'])
  const allowed=csp.split('; ').find(x=>x.startsWith('script-src ')).split(' ').slice(1)
  const body=[html,buck].flatMap(s=>[...s.matchAll(/<script(?: type="module")?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]))
  assert.equal(body.length,4)

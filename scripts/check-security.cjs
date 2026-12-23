@@ -3,6 +3,90 @@ const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
 const path=require('node:path')
+// Exercise the packaged UI against a real, ephemeral loopback-only server.
+async function checkTelemetry(page){
+ const server=require('node:http').createServer()
+ const peers=new Set(),hosts=[]
+ server.on('upgrade',(request,socket)=>{
+  peers.add(socket)
+  socket.on('error',()=>socket.destroy())
+  socket.on('close',()=>peers.delete(socket))
+  const key=request.headers['sec-websocket-key']
+  const accept=require('node:crypto').createHash('sha1').update(key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')
+  hosts.push(request.headers.host)
+  socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+accept+'\r\n\r\n')
+  socket.on('data',()=>socket.end(Buffer.from([0x88,0])))
+  // Single server text frame with two complete records, payload under 126 bytes.
+  const data=Buffer.from('0.1,400,96,4,100,30,950,910,3,0,10,35\n0.2,400,96,4,100,30,951,911,3,0,10,36')
+  socket.write(Buffer.concat([Buffer.from([0x81,data.length]),data]))
+ })
+ await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve))
+ try{
+  const port=server.address().port
+  await page.locator('#tabs [data-index="4"]').click()
+  await page.locator('#dio').click()
+  assert.equal(await page.locator('#durl').inputValue(),'ws://127.0.0.1:8765')
+  for(const host of ['127.0.0.1','localhost']){
+   await page.locator('#durl').fill('ws://'+host+':'+port)
+   await page.locator('#dsocket').click()
+   await page.waitForFunction(()=>document.querySelector('#dsource').textContent==='本机数据流' && document.querySelector('#dtime').textContent.includes('/　2 帧') && station.run.rows.at(-1)?.t===0.2 && document.querySelector('#dnote').textContent.includes('已收到有效帧'),null,{timeout:6500})
+   assert.equal(hosts.at(-1),host+':'+port)
+   await page.locator('#ddisconnect').click()
+   await page.waitForFunction(()=>document.querySelector('#dtime').textContent.includes('已暂停'))
+   assert.match(await page.locator('#dnote').innerText(),/已断开/)
+   console.log('PASS telemetry WebSocket',host,'two valid frames and disconnect')
+  }
+  for(const url of ['ws://[::1]:8765','ws://localhost.example.invalid:8765','wss://user@localhost:8765','https://127.0.0.1:8765']){
+   await page.locator('#durl').fill(url)
+   await page.locator('#dsocket').click()
+   assert.match(await page.locator('#dnote').innerText(),/仅支持本机/)
+  }
+  assert.equal(hosts.length,2)
+ }catch(e){
+  console.error('Telemetry check:',await page.locator('#dnote').textContent(),await page.locator('#dtime').textContent(),hosts)
+  throw e
+ }finally{
+  for(const peer of peers)peer.destroy()
+  server.close()
+ }
+}
+// Simulate only the desktop message bridge, without enumerating or opening a real COM port.
+async function checkSerialUI(browser,url){
+ const page=await browser.newPage({viewport:{width:1400,height:940}})
+ page.setDefaultTimeout(8000)
+ try{
+  await page.addInitScript(()=>{
+   window.studioDesktop=true
+   const bridge=new EventTarget()
+   window.chrome.webview=bridge
+   window.testCommands=[]
+   window.testReply=data=>bridge.dispatchEvent(new MessageEvent('message',{data}))
+   bridge.postMessage=msg=>{if(typeof msg==='string'&&msg.startsWith('dt:'))window.testCommands.push(msg)}
+  })
+  await page.goto(url)
+  await page.locator('#tabs [data-index="4"]').click()
+  await page.locator('#dio').click()
+  await page.evaluate(()=>window.testReply('dt:ports:'))
+  await page.locator('#dserial').click()
+  assert.match(await page.locator('#dnote').innerText(),/未检测到/)
+  await page.locator('#drescan').click()
+  await page.evaluate(()=>window.testReply('dt:ports:COM1,COM42'))
+  await page.locator('#dportlist').selectOption('COM42')
+  await page.locator('#dbaud').selectOption('230400')
+  await page.locator('#dserial').click()
+  assert.deepEqual(await page.evaluate(()=>window.testCommands),['dt:list','dt:list','dt:open:COM42:230400'])
+  await page.evaluate(()=>window.testReply('dt:open'))
+  assert.match(await page.locator('#dtime').textContent(),/等待首帧/)
+  await page.evaluate(()=>window.testReply('dt:row:invalid'))
+  assert.match(await page.locator('#dnote').textContent(),/等待有效帧/)
+  await page.evaluate(()=>window.testReply('dt:row:0.1,400,96,4,100,30,950,910,3,0,10,35'))
+  await page.waitForFunction(()=>document.querySelector('#dtime').textContent.includes('1 帧'))
+  assert.match(await page.locator('#dnote').textContent(),/串口遥测已收到有效帧/)
+  await page.locator('#ddisconnect').click()
+  assert.equal(await page.evaluate(()=>window.testCommands.at(-1)),'dt:stop')
+  console.log('PASS simulated serial bridge: rescan, baud, wait, invalid/valid frame and stop')
+ }finally{await page.close()}
+}
 ;(async()=>{
  const browser=await chromium.launch({channel:'msedge'})
  try{
@@ -33,6 +117,8 @@ const path=require('node:path')
    assert.equal(await frame.locator('[data-bind="buck3"]').getAttribute('class'),'on')
    await frame.locator('#controls input').first().press('ArrowRight')
    console.log('PASS topology, controls and Buck srcdoc')
+   await checkTelemetry(page)
+   await checkSerialUI(browser,page.url())
    await page.evaluate(()=>Pro.open(4))
    await page.locator('#x_sheet').setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:pdf})
    for(let i=0;i<2;i++){

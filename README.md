@@ -6,14 +6,14 @@
 
 Power electronics simulation and digital twin workbench for Windows
 
-`V51.0.5`　 `Windows x64`　 `WebView2`　 `ngspice`　 `WebGPU`
+`V51.0.6`　 `Windows x64`　 `WebView2`　 `ngspice`　 `WebGPU`
 
 [快速开始](#快速开始)　·　[复现实验](docs/experiments.md)　·　[源码导览](docs/development.md)　·　[English](README.en.md)
 
 </div>
 
 <!-- release -->
-**当前构建 51.0.5 · 3b3e7dcced** · 28 个工作台入口 · [使用说明书](docs/manual.md)
+**当前构建 51.0.6 · bccfdd06db** · 28 个工作台入口 · [使用说明书](docs/manual.md)
 
 SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪生实验 · 代码生成 · 工程管理 · 双脉冲 · 原理图 · 自主实验 · 磁场分析 · PCB / EMI · 电热联合 · 数字控制 · 虚拟仪器 · 设备群 · 器件库 · 数值验证 · 工作空间 · 器件模型 · 三维电磁 · PCB 设计 · GPU 瞬态 · 材料装配 · 辐射方向图 · S 参数 · 一键实验室
 <!-- /release -->

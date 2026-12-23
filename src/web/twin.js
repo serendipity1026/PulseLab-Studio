@@ -301,14 +301,14 @@ function paint(){
  if(!active||legacy||!run)return
  designStatus();dirty=false;let a=run.rows.at(-1),s=run.stats(),age=(performance.now()-last)/1000,stale=stream&&age>Math.max(1,3*p.dt)
  $('pause').textContent=playing?'暂停':queue.length&&seq>=queue.length?'重播':'继续'
- $('time').textContent=(stream?stale?'等待数据':'接收中':playing?'运行中':'已暂停')+'　'+fmt(a?.t??0)+' s　/　'+s.count+' 帧'
+ $('time').textContent=(stream?!a?'等待首帧':stale?'等待数据':'接收中':playing?'运行中':'已暂停')+'　'+fmt(a?.t??0)+' s　/　'+s.count+' 帧'
  $('obs').textContent=source==='sim'?'━ 模拟采样':'━ 输入采样'
  $('seek').max=queue.length||1;$('seek').min=1;$('seek').value=seq;$('seektext').textContent=seq+' / '+queue.length+' 帧'
  $('val').textContent=cmd;$('plan').textContent=auto?'自动实验 · 6 s '+$('drift').textContent+'，15 s 电阻翻倍，24 s 恢复。':'手动实验 · 已取消后续自动扰动。'
  for(let k of ['export','report','save','validate','events'])$(k).disabled=!a
  $('health').className='dtag'+(!a||stale||bad||s.gapCount||s.skipped?' warn':'')
  $('health').textContent=!a?'暂无数据':stale?'数据超时':bad||s.gapCount||s.skipped?'待复核':'连续'
- $('quality').innerHTML=lines([['无效帧 / 估计丢帧',bad+' / '+s.gapCount],['拒绝更新',s.skipped+' 帧'],['输出能量',fmt(s.energy,4)+' Wh'],...(stream?[['距最后有效帧',fmt(age,1)+' s']]:[])])
+ $('quality').innerHTML=lines([['无效帧 / 估计丢帧',bad+' / '+s.gapCount],['拒绝更新',s.skipped+' 帧'],['输出能量',fmt(s.energy,4)+' Wh'],...(stream?[['距最后有效帧',a?fmt(age,1)+' s':'—']]:[])])
  if(!a){for(let k of ['meters','state','score','log','legend','pread','aread'])$(k).textContent='';for(let k of ['power','aux'])$(k).width=1;return}
  $('meters').innerHTML=[[source==='sim'?'模拟输出功率':'输入记录 · 输出功率',a.out,'W','预测 '+fmt(a.pred)+' W'],[p.m?'输出功率倍率':'等效电感',a.estimate,p.m?'倍':'μH',a.truth?'模拟真值 '+fmt(a.truth)+' μH':'残差 '+fmt(a.err)+' W'],['损耗等效电阻',a.res,'mΩ','端口功率差 '+fmt(a.actualLoss)+' W'],['模型估温',a.T,'°C',a.temp==null?'无测温通道':'输入温度 '+fmt(a.temp)+' °C']].map(([n,v,u,sub])=>'<div class=dbox><small>'+n+'</small><div class=display>'+fmt(v,u==='倍'?4:2)+' <span>'+u+'</span></div><small>'+sub+'</small></div>').join('')
  $('state').textContent=a.status||(!a.learn?'参数已冻结':!a.updated?'主参数未更新':'主参数跟踪中')+(a.ru?'':' · 电阻保持')
@@ -444,14 +444,16 @@ $('file').onchange=async e=>{
  }catch(e){note(e.message)}
 }
 function receive(text){
+ const first=!run.rows.length
  for(let s of text.split(/\r?\n/)){
  if(!s.trim()||s.startsWith('t_s,'))continue
  try{let parsed=DT.parseLine(s,p);if(!acceptDesignFrame(parsed)){bad++;continue}run.ingest(parsed,$('learn').checked);last=performance.now()}catch{bad++}
  }
+ if(first&&run.rows.length)note(names[source]+'已收到有效帧。请核对数值、单位和方向。')
  dirty=true
 }
 function live(kind){
- begin(kind,p);stream=true;last=performance.now();note('连接已打开，等待有效帧。')
+ begin(kind,p);stream=true;last=performance.now();paint();note('连接已打开，等待有效帧。请确认设备主动发送数据。')
 }
 $('io').onclick=()=>{$('ports').hidden=false;$('ports').open=!$('ports').open;if(native)send('list')}
 $('format').textContent=keys
@@ -470,7 +472,7 @@ if(native){
 $('serial').onclick=async()=>{
  if(native){
  if(!$('portlist').value)return note('未检测到可用串口。')
- stop();send('open:'+$('portlist').value+':'+$('baud').value);return
+ stop();playing=false;paint();note('正在连接 '+$('portlist').value+'…');send('open:'+$('portlist').value+':'+$('baud').value);return
  }
  if(!navigator.serial)return note('浏览器不支持 Web Serial。请使用桌面版。')
  let dev,rd
@@ -491,12 +493,12 @@ $('serial').onclick=async()=>{
 $('socket').onclick=()=>{
  try{
  let u=new URL($('url').value)
- if(!['ws:','wss:'].includes(u.protocol)||!['127.0.0.1','localhost','[::1]'].includes(u.hostname)||u.username||u.password)throw Error('仅支持本机 ws 或 wss 地址')
- stop();let socket=ws=new WebSocket(u);note('正在连接本机…')
+ if(!['ws:','wss:'].includes(u.protocol)||!['127.0.0.1','localhost'].includes(u.hostname)||u.username||u.password||u.href.includes('#'))throw Error('仅支持本机 ws 或 wss 地址，请使用 127.0.0.1 或 localhost，无账号、密码或片段。')
+ stop();playing=false;paint();let socket=ws=new WebSocket(u);note('正在连接本机…')
  socket.onopen=()=>{if(ws!==socket)return;ws=null;live('socket');ws=socket}
  socket.onmessage=e=>{if(ws===socket&&typeof e.data==='string'&&e.data.length<100000)receive(e.data);else bad++}
  socket.onclose=()=>{if(ws===socket){stop();note('本机数据流已断开，检查服务和端口。');paint()}}
- socket.onerror=()=>note('连接失败，检查本机数据服务。')
+ socket.onerror=()=>{if(ws===socket){stop();note('连接失败，请检查本机数据服务、端口和证书。');paint()}}
  }catch(e){note(e.message)}
 }
 let designTag=null
