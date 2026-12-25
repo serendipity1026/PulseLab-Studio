@@ -1,15 +1,15 @@
 {
   "draft": false,
   "prerelease": false,
-  "tag_name": "v51.0.6-standard",
-  "body": "<!-- pulselab-update-v1 9b4fc56205626d187504dc8378d22a0dc3c454f8ddc2161232c6e72c89d80d63 DnAp4OkX7CUrf9Eq4jMa2+txVVk6A0+hlPPOhFF9hwKMkpV+StJLXKz5KpAMQDC0B+OSgC7mDr4i/zDU2aIqefe9g/HRV/qX/gSmkW8NewaDbHX/1BaGgRnUOu70xvzIZqlLYM+iT3RnUJlwmegiGd3EKq/ouSJnnBdIvch+QiCtf8TzThJZixD0dnveXOajnq0aCUq2daBz8V4SL/Cz2e49/QGSbP5/9eQu0ln2dMxyHSCTKZX7lc6noBugn+/BOM2tCyxxXrJYhp3wuacrUkfa82B07uJkHlbAzPfVRB2BLeLsSN6FyD0MuGGqbwzDX/MlVN9KkUZc/o9UIs+rLYb1O/L0Vogk733yFOTal/GStO42RrrhbK9iHN8qu4saO1uBrEt9K5ZYtG2DO+QWzm0C4ULN7s9bEhjLP5RrdUfJUUVXDGpjf7w4X9dnE5r0VLe13SMHz9jHJ4BbQp+mJRtxhSOIauF5pZ0R/QR20DEKL2+1ScNpXJ7VTaxWyak7 -->",
+  "tag_name": "v51.1.0-standard",
+  "body": "<!-- pulselab-update-v1 5aa478fd9c6733c2738131517353d8ac0f564de7c5b670b6c27102f5ce53ea5a 0pnPfTHkk1+aKe3o8HYRd0LEYnOOubwj/l+a+DxxgvHfEUpbpPDtQNo1RST/CppQPPpbMr5/pbx7VO5cSa9ojkMf/UUdPKgpQKKc6C8eg6zIejhj3+zLrMZ3tzVL1ON2dbmPK5aEddo85upHrFaJi23HDMCQZ97AM46LV6D9m1C1EeJ+QXZnHN9BPApEQCJrXVDN8VUmg1EPuFMAC0bnXB4mfn34NWShg6OVYh9ldJY+jfVCMX8qgAbxnzaYQ4/Bo/ZKiT7xESLcW9+tV6tjP4ZAb4f6zTxIsvdLuayX8xQFGAciN4+dIWaEc1kTREBd0TezINOzduLSvENEOuVZqWyT94Weq1+b8VnFkypqOBgf5pKUMzZ8+d2Mt8nIi8jck4XvKdW8coNLhefvW/PYqTc2SVFrHgFPuSAIBzqEkk9ahEhjgplYT68EmH/WTffwCydLf9msV9qLvhsP3eOfSmqkHom+ND3VlebACc2Lmf0ogsl62C8LNRLnb8LJH244 -->",
   "assets": [
     {
-      "name": "PulseLab-Studio-51.0.6-Windows-x64.zip",
+      "name": "PulseLab-Studio-51.1.0-Windows-x64.zip",
       "state": "uploaded",
-      "size": 17886608,
-      "browser_download_url": "https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.6-standard/PulseLab-Studio-51.0.6-Windows-x64.zip",
-      "digest": "sha256:9b4fc56205626d187504dc8378d22a0dc3c454f8ddc2161232c6e72c89d80d63"
+      "size": 17934688,
+      "browser_download_url": "https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.1.0-standard/PulseLab-Studio-51.1.0-Windows-x64.zip",
+      "digest": "sha256:5aa478fd9c6733c2738131517353d8ac0f564de7c5b670b6c27102f5ce53ea5a"
     }
   ]
 }

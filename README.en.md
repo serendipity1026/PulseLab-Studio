@@ -5,9 +5,9 @@
 A Windows workbench for designing power converters, testing switch-level circuits and comparing models with recorded measurements. The desktop interface is in Chinese.
 
 <!-- standard-download -->
-[Download V51.0.6 for Windows x64](https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.0.6-standard/PulseLab-Studio-51.0.6-Windows-x64.zip) · [Release notes](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.0.6-standard)
+[Download V51.1.0 for Windows x64](https://github.com/serendipity1026/PulseLab-Studio/releases/download/v51.1.0-standard/PulseLab-Studio-51.1.0-Windows-x64.zip) · [Release notes](https://github.com/serendipity1026/PulseLab-Studio/releases/tag/v51.1.0-standard)
 
-Extract the ZIP, then run `PulseLab-Studio-51.0.6-x64-Setup.exe`. The standard edition excludes Qwen weights and inference dependencies.
+Extract the ZIP, then run `PulseLab-Studio-51.1.0-x64-Setup.exe`. The standard edition excludes Qwen weights and inference dependencies.
 <!-- /standard-download -->
 
 **Security update** — Script hashes, desktop navigation restrictions and spreadsheet-safe CSV text. For custom local inference, run `npm.cmd ci --omit=optional --ignore-scripts` in the new Inference directory using Node.js 22 or later.
