@@ -3,6 +3,28 @@
 *{box-sizing:border-box}body{margin:auto;max-width:1580px;background:#080f18;color:#e5edf6;font:14px "Microsoft YaHei",sans-serif;padding:0 3% 30px;--mint:#57e5c0;--gold:#ffbd70;--line:#263648}header,nav,.row,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding:17px 0;border-bottom:1px solid var(--line)}strong{font:700 19px Arial;letter-spacing:2px}b,a,summary{color:var(--mint)}small,label,footer,p{color:#9eb1c6}small{font-size:12px}button,select,input{font:inherit;border-radius:7px;background:#172535;color:inherit;border:1px solid #304358;padding:8px 12px;cursor:pointer}button:hover,button.active,select:hover,input:focus{border-color:var(--mint);color:var(--mint)}button.active{background:#113937}button:disabled{opacity:.5}nav{margin:22px 0}nav button{font:600 15px Arial;padding:11px 23px}h1{font-size:26px;margin:0 0 6px}h3{font-size:15px;margin:0}p{line-height:1.8;margin:5px 0 13px}main{display:grid;grid-template-columns:282px minmax(0,1fr);gap:16px;align-items:start}section,aside,details,.tile{background:#101b28;border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}aside{padding:16px}#fields label{display:grid;grid-template-columns:1fr 78px 35px;align-items:center;gap:6px;margin:11px 0 0;font-size:13px}input{padding:6px 3px;width:100%;background:#0a131e;color:#e1f7ff;font:15px Consolas;text-align:right;cursor:text}input:invalid{border-color:#fa806c}input[type=range]{accent-color:var(--mint);padding:0;cursor:pointer}hr{border:0;border-top:1px solid var(--line);margin:15px 0}#slider{margin:10px 0}#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:13px}.tile{padding:14px 16px}.tile div{font:clamp(21px,2.1vw,32px) Consolas;margin-top:6px;letter-spacing:-1px}.tile:first-child div{color:var(--mint)}.tile span{font:13px Consolas;color:#9eb1c6;letter-spacing:0}canvas{width:100%;height:298px;display:block;touch-action:pan-y}#sweep{height:208px}#below{display:grid;grid-template-columns:1.6fr 1fr;gap:13px;margin-top:13px}#trace,#hint{font:13px/1.6 Consolas,"Microsoft YaHei";min-height:22px;color:#bccede}.gold{color:var(--gold)}.mint{color:var(--mint)}#audit div{border-bottom:1px solid var(--line);padding:9px 0;font-size:13px;color:#acc0d3}#audit strong{font:14px Consolas;color:white;letter-spacing:0}footer,details{margin-top:14px;line-height:1.9}summary{cursor:pointer}#circuit{max-width:385px;width:42%}#intro{margin-bottom:16px}#intro p{margin:0}#buck{width:100%;border:0;height:1080px}button.main{background:var(--mint);color:#0a2825;font-weight:bold}#warn{color:#ffbc76;margin:10px 0}#models{overflow-wrap:anywhere}#audit p{font-size:13px;margin-top:12px}#legend{font-size:13px;margin-top:8px}#panel{min-width:0}select{max-width:100%}#file,[hidden]{display:none!important}
 @media(max-width:1120px){#below{grid-template-columns:100%}#circuit{display:none}.tile{padding:10px}main{grid-template-columns:255px minmax(0,1fr)}}
 @media(max-width:820px){main{grid-template-columns:100%}#panel{grid-row:1}nav button{padding:10px 14px}nav{gap:6px}#cards{grid-template-columns:1fr 1fr}section{padding:12px}canvas{height:265px}#intro h1{font-size:22px}.actions{gap:6px}button{padding:7px 9px;font-size:13px}#buck{height:1600px}}
+#dhw{padding:8px 0 12px;color:#e7f0fa;font-size:15px;line-height:1.65}
+#dhw .hrow,#dhw .htitle{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:9px 0}
+#dhw .htitle{gap:16px;margin-top:16px}
+#dhw strong{font-size:18px;color:#74e6d6}
+#dhw .hbadge{margin-left:auto;border:1px solid #346060;border-radius:8px;padding:3px 10px;color:#91eadb;background:#102b30}
+#dhw button,#dhw input,#dhw select{font-size:14px;min-height:35px;max-width:100%}
+#dhw input:not([type=checkbox]){width:96px;text-align:left}
+#dhw input[type=checkbox]{vertical-align:middle}
+#dhw #durl{width:248px}#dhw #dfilter{width:170px}
+#dhw .hgrid,#dhw #dmapRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}
+#dhw .hgrid>div,#dhw details,#dhw #ddevices:not(:empty){padding:8px 15px;background:#101e2e;border:1px solid #314760;border-radius:12px;min-width:0}
+#dhw details{margin-top:12px}
+#dhw summary{cursor:pointer;color:#dceafe;font-weight:600;padding:4px 0}
+#dhw p{color:#c4d2e5;font-size:14px;line-height:1.7;margin:8px 0}
+#dhw pre{background:#091523;color:#a9ebe5;border-radius:8px;overflow:auto;font:14px/1.65 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;height:118px;margin:6px 0}
+#dhw #dmapRows{gap:6px 16px}
+#dhw #dmapRows>div{display:grid;align-items:center;grid-template-columns:1.15fr 1fr .8fr .8fr;gap:6px}
+#dhw #dmapRows input{min-width:0;width:100%}
+#dhw #dstatusHW,#dhw #dcounts,#dhw #dmapState{color:#ffd385}
+#dhw #ddevices{overflow-wrap:anywhere;white-space:pre-line}
+#dhw [hidden]{display:none!important}
+
 </style>
 <div id=chrome>
 <div id=brand><svg viewBox="0 0 42 36" width="38" height="35" fill="none"><path d="M5 32V5h10a8 8 0 0 1 0 16H5" stroke="#47e8c3" stroke-width="5.5"/><path d="M4 15h8v-5h4v5h12V9h5v6h5" stroke="#47e8c3" stroke-width="2.2"/><circle cx="38" cy="15" r="2.5" fill="#ffb95a"/></svg><strong>PulseLab <span>Studio</span></strong></div>
@@ -295,16 +317,45 @@ body:has(#circuitboard:not([hidden])) #chrome{margin-inline:-18px;padding-left:2
 <div id=dt hidden>
 <div class=dtitle>
 <div class=row><div class=drow><h1>数字孪生</h1><select id=dmodel aria-label="选择拓扑"></select><span class=dtag id=dsource></span></div>
-<div class=drow><button id=ddemo>模拟设备</button><button id=dimport>导入记录</button><input type=file id=dfile accept=".csv,.json" hidden><button id=dio>连接设备</button><button id=dconfig>设备档案</button></div></div>
+<div class=drow><button id=ddemo>模拟设备</button><button id=dimport>导入记录</button><input type=file id=dfile accept=".csv,.json" hidden><button id=dio>连接设备 · 硬件管理</button><button id=dconfig>设备档案</button></div></div>
 <div class="row sp"><div class=drow><b id=didentity></b><span id=dtime class=muted></span></div><div class=drow><button class=main id=dpause>暂停</button><button id=drestart>重播</button><select id=dspeed aria-label="速度"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="4">4×</option><option value="10">10×</option></select><button id=dsave>保存快照</button><button id=dexport>导出 CSV</button><button id=dreport>实验报告</button></div></div></div>
 <div id=dnote role=status></div>
 <details id=deditor hidden><summary>设备档案与标定　·　修改后另起一次模拟</summary>
 <div class="drow sp"><input id=dtitleName type=text maxlength=36 aria-label="设备名称"><button id=dapply class=main>保存并应用</button><button id=ddefaults>填入默认值</button><button id=dsame>从仿真实验台读取</button></div>
 <div id=dprofileFields></div><p>每种拓扑保留一份当前档案。功率标定只作用于输出采样，校正值 = 原始值 × 比例 + 偏置。档案不会写入硬件。切换前可保存快照。</p></details>
-<details id=dports hidden><summary>只读数据接口　·　接收逐行 CSV</summary>
-<div class="drow sp"><select id=dportlist aria-label="串口"></select><button id=drescan>刷新串口</button><select id=dbaud aria-label="波特率"><option>115200</option><option>230400</option><option>460800</option><option>9600</option></select><button id=dserial>连接串口</button><button id=ddisconnect>断开</button></div>
-<div class="drow sp"><input id=durl style="max-width:310px;text-align:left" value="ws://127.0.0.1:8765" aria-label="本机 WebSocket"><button id=dsocket>连接本机数据流</button><button id=dtemplate>下载数据样例</button></div>
-<p>接入设备后刷新串口，选择新增的 COM 口，波特率与固件一致（8N1）。设备需主动发送英文逗号分隔、换行结束的数据。WebSocket 需另启本机服务，仅支持 127.0.0.1 或 localhost，每条文本消息可含多行完整记录。此处只读，断开或离开页面即停止接收。</p><code id=dformat></code>
+<details id=dports hidden><summary>硬件设备管理器　·　只读采集</summary>
+<div id=dhw>
+<div class=htitle><strong>01　发现设备</strong><span id=dscanState>连接独立开发板后查看端口</span><span class=hbadge>只读 · 不下发控制指令</span></div>
+<div id=ddevices></div>
+<div class=hrow><select id=dportlist aria-label="串口"><option value="">未找到串口</option></select><button id=drescan>刷新串口</button><select id=dbaud aria-label="波特率"><option>115200</option><option value="auto">自动试速</option><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>230400</option><option>460800</option></select>
+<select id=dprotocol aria-label="接收协议"><option value=auto>自动识别文本</option><option value=csv>CSV</option><option value=json>JSON</option><option value=kv>键值对</option><option value=rtu>Modbus RTU 响应</option><option value=can>CAN · SLCAN</option><option value=scpi>SCPI 数值响应</option></select>
+<select id=dparity aria-label="Modbus 串口格式" hidden><option value=rtu>8N1</option><option value=rtuE>8E1</option><option value=rtuN2>8N2</option></select>
+<button id=dserial class=main>连接串口</button><button id=ddisconnect>断开</button></div>
+<div class=hrow><input id=durl value="ws://127.0.0.1:8765" aria-label="本机 WebSocket"><button id=dsocket>连接本机数据流</button><button id=dtemplate>下载数据样例</button></div>
+<div class=htitle><strong>02　检查数据</strong><span id=dstatusHW role=status>等待连接</span></div>
+<div class=hgrid>
+<div><div class=hrow><b>原始数据</b><button id=dfreeze>暂停滚动</button><button id=dclear>清空显示</button><button id=dlogfile>保存文本</button></div><pre id=drawLog>最近 100 行，仅在本机显示</pre></div>
+<div><div class=hrow><b id=dframeKind>尚未识别协议</b><span id=dcounts></span></div><pre id=dpreview>可先运行下方 STM32 自检演练</pre></div>
+</div>
+<details open><summary>STM32 首次连接与固件模板</summary>
+<p>① 确认完整芯片型号。STM32F103C8T6 的示例使用默认 USART1，115200 / 8N1。先保存板上程序，板子单独供电并与功率级断开。USB 接口需有虚拟串口固件才会出现 COM 口。</p>
+<p>② 仅在确认 PA9 用作 USART1_TX 时，断电接线，PA9 接 3.3 V USB 转串口模块的 RX，GND 接 GND，不接模块供电和 TX。ST-LINK 调试接口不一定提供串口。</p>
+<p>③ 选择新增 COM 口并连接。PLTEST 仅用于通信自检。要更新孪生模型，请切换到真实传感器数据。模板不会自动刷写。</p>
+<div class=hrow><button id=ddryrun>运行 STM32 自检演练</button><select id=dboard aria-label="固件模板"><option value=stm>STM32F103C8T6 · HAL</option><option value=esp>ESP32 · Arduino</option><option value=ti>TI C2000 · DriverLib</option></select><button id=dfirmware>下载固件模板</button></div>
+</details>
+<details><summary>03　通道映射与两点标定</summary>
+<p>默认按下方 CSV 顺序或同名 JSON 字段接收。自定义来源可填列号（从 1 起）、字段名、time（本机秒数）或 =4 这样的已知常量。输出值 = 原始值 × 比例 + 偏置。没有测量的关键量请留空，仅观察通道，避免虚构数据。</p>
+<div class=hrow><label>帧筛选 <input id=dfilter placeholder="CAN ID 或 RTU 站号" maxlength=8></label><select id=dword aria-label="字节解析"><option value=raw>原始字节 / 寄存器</option><option value=be>CAN 大端 16 位</option><option value=le>CAN 小端 16 位</option></select><label><input id=dsigned type=checkbox> 有符号整数</label></div>
+<p>目标字段　／　来源　／　比例　／　偏置</p><div id=dmapRows></div>
+<div class=hrow><b>两点标定</b><select id=dchannel aria-label="标定通道"></select><input id=da0 placeholder="原始 1"><input id=dy0 placeholder="参考 1"><input id=da1 placeholder="原始 2"><input id=dy1 placeholder="参考 2"><button id=dfit>计算比例与偏置</button></div>
+<div class=hrow><button id=dmapTest>预览最近帧</button><button id=dmapApply class=main>启用映射</button><button id=dmapReset>恢复标准格式</button><span id=dmapState>当前使用标准格式</span></div>
+<p id=dmapResult role=status>启用前请断开连接。自定义映射仅对当前拓扑生效，换设备请重新核对。设备档案的功率校正会在此后叠加。</p>
+</details>
+<details><summary>接口与协议说明</summary>
+<p>自动试速仅对选定的桌面串口轮询七档，每档约 2.6 秒，须连续收到两条可识别记录。部分开发板会在打开串口时复位。只在独立测试板上使用。串口以换行分帧，WebSocket 每条文本消息可包含多行，仅连 127.0.0.1 或 localhost。</p>
+<p>Modbus RTU 须手选，桌面串口接收 03 / 04 二进制响应，文本桥可传 RTU: 加十六进制。CAN 接收已开启的 SLCAN 适配器 t/T 数据帧，SCPI 接收 ASCII 数值响应。请用已有主站或采集服务提供响应。软件不轮询寄存器、配置总线或发送仪表命令。</p>
+</details></div>
+<code id=dformat></code>
 <p>t_s 为单调递增秒数，f_kHz 为开关频率，n 为原副边匝比。功率以原边流入、副边流出为正，电流为原边支路 RMS。DAB 可用旧九列；其他拓扑需给定独立负载电阻，PWM 占空比用 0～1，闲置字段填 0，非隔离匝比填 1。温度可留空。请使用同一时间窗的稳态平均值。</p></details>
 <div hidden id=designTrack class=dbox style="margin-bottom:12px"><div class=row><b id=designStatus></b><button data-bind="tool15">返回自动设计</button></div><p id=designHealth></p></div><div id=dmeters></div>
 <div class=dlayout><div class=ds>

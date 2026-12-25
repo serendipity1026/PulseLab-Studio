@@ -188,7 +188,7 @@ page('数字孪生','CSV 字段与实时只读采集','先从孪生回放导出�
 =列名|含义与检查要点/;t_s|秒，严格递增。毫秒需除以 1000，删除重复时间点。/;vin_V、vout_V|输入、输出电压，单位 V，先换算传感器比例和偏置。/;n、f_kHz、phi_deg|原副匝比、频率 kHz、移相角度。确认方向与使用的拓扑一致。/;pin_W、pout_W|输入、输出功率 W。检查正负号，使用时间对齐的采样或同窗平均。/;irms_A、duty|电流有效值 A，占空比按比例填写，例如 0.5。/;load_ohm、temp_C|负载电阻 Ω，温度 °C。温度可空，保留列位置。小数点使用英文句点。/;model、learn|可选附加列。DAB、LLC、CLLC 的编号为 0、6、7。learn 为 0 时冻结该帧的辨识。
 #桌面端实时读取
 +打开左侧「数字孪生」，先用「模拟设备」观察趋势，点「暂停」并「保存快照」。导入已有记录可先离线检查通道，再选「连接设备」。
-+串口为 8N1，波特率可选 9600、115200、230400、460800。接入后刷新，选新增 COM 口。等有效帧计数增长。WebSocket 需另启本机服务，例如 ws://127.0.0.1:8765。
++桌面端可自动试速，也可选 115200、8N1。接入后选新增 COM 口。设备自检和标定见第 30 页。WebSocket 需另启本机服务，例如 ws://127.0.0.1:8765。
 +先观察连续帧计数和事件记录，再对照独立仪表核对数值、单位和方向。保存「实验报告」「导出 CSV」与告警事件，记录设备型号、固件和传感器比例。
 !遥测入口为单向采集。接入前需完成匹配的采集固件、接口隔离和量程核验。软件不会自动识别任意开发板，也不能承担功率级硬件保护。`)
 page('研究','研究台的八项实验与在环联调','左侧选择「研究台」。每次先点「恢复默认」并运行一次，保存 CSV 和结果 JSON，再改变一个变量，便于区分原因。',`
@@ -266,8 +266,21 @@ page('索引','工具速查与随包示例','不确定从哪里进入时，先�
 #版本目录中的 examples 文件夹
 =文件或子目录|用途/;buck.cir、rc50.cir|在 SPICE 验证页导入网表，检查元件、时窗、初值和输出。/;canvas|保存的画布 JSON。先备份自己的电路，再在画布中打开。/;rc50.json、bridges.csv|标准电路参考数据及桥路抽样记录，适合离线核对。/;proof51-*.json|搭配 verify51.py 复算专用模型证书。energy 中另含历史算例和独立验证脚本。/;ti-reference.json、evidence51.json|参考结果与数值证据，不能替代原始厂商模型。/;walkthrough|本说明书快速体验和 3 kW 案例的结果摘录，可用文本编辑器打开。
 >推荐首日路线　安装 → RC 标准测试 → 快速体验 → 3 kW 比选 → 送到画布 → 孪生回放 → 导出工程。`)
+page('硬件','设备管理器与 STM32 自检','从「数字孪生 → 连接设备 · 硬件管理」进入。先保存原记录。接入前核对完整板号、原程序和电平，单独测试开发板。',`
+#先在电脑上演练
++点击「运行 STM32 自检演练」。原始区应显示 5 行 PLTEST，右侧显示连续序号。这一步不打开串口、不写入模型。可下载 STM32 HAL、ESP32 Arduino 或 TI C2000 DriverLib 通信模板。
+#接入独立开发板
++已确认 STM32F103C8T6 使用默认 USART1 时，断电后把 PA9 接到 3.3 V USB 转 TTL 模块 RX，共接 GND。开发板按自身文档供电，不接模块的 TX 或供电脚。原程序未知时请先保留，不要直接烧录。
++打开面板，每两秒检查一次新增或移除的 COM 口。识别结果只描述 USB 接口。选中端口，按固件设定波特率，示例为 115200、8N1。自动试速会逐档打开端口，个别板卡可能因此复位。
++板端自检帧序号连续只说明通信可用。开始真实测量时请切换到实际采集固件，核对有效帧计数、量程、时间和极性。
+#协议与映射
+=输入|接收要求/;CSV、JSON、键值对|按标准顺序或字段名接收。标量或字段不足时仅看预览。/;Modbus RTU|手选协议，接收已有主站的 03 或 04 响应，按站号筛选。/;CAN|使用已配置的 SLCAN 串口适配器，以 t 或 T 开头，筛选帧 ID。/;SCPI|接收仪表或采集程序给出的 ASCII 数值，软件不发查询命令。
++展开「通道映射与两点标定」。依次填写来源、比例、偏置。来源可填序号、字段名、time 或 =4 这样的已知常量。选通道，输入两组原始值和参考值，计算后预览，断开连接再启用。映射仅在当前窗口和拓扑有效。
+!只读接收不能代替隔离、保护和仪表校准。禁止直接将 PC 地线接入带电功率级。请勿将通信自检数据用于物理结论。`)
+
+
 let count=pages.length+2
-if(count!==29)throw Error(count)
+if(count!==30)throw Error(count)
 const html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PulseLab Studio __VERSION__ · 详细使用说明书</title><style>'+css+'</style><body>'+
 '<section class="cover" id="p1"><div class="row">PULSELAB　/　USER GUIDE<span>V__VERSION__　·　WINDOWS x64</span></div><h1>PulseLab Studio</h1><h2>脉冲实验室　使用说明书</h2><p>从第一条仿真波形到电源设计、数字孪生与结果复核</p>'+img('c8')+'<div class="row" style="margin-top:42px">BUILD　__ID__　 /　 中文详解版<a href="#p2">查看目录　→</a></div></section>'+
 [{group:'导览',title:'按任务查找',lead:'点击章节跳转，页脚可返回目录。首次使用从第 3 页开始，只想验证安装是否正常可直接看第 5 页。',toc:true},...pages].map((o,k)=>'<section id="p'+(k+2)+'"><header><b>PulseLab Studio　/　51</b><span>'+o.group+'　·　使用说明书</span></header><main><h2>'+o.title+'</h2><p class="lead">'+o.lead+'</p>'+(o.toc?'<div class="toc">'+pages.map((p,i)=>'<a href="#p'+(i+3)+'"><b>'+num(i+3)+'</b>'+p.title+'</a>').join('')+'</div><h3>阅读提示</h3><p>绿色提示为操作建议，琥珀色提示为模型限制和注意事项。电压、电流、温度和功率示例来自软件仿真。涉及真实器件时请独立验证。</p><aside>本手册随 Windows 分发版提供。实验步骤不需要上传工程。离线阅读可打开 Manual.html 或 UserGuide.pdf。</aside>':body(o.body))+'</main><footer><a href="#p2">↖　返回目录</a><span>PulseLab Studio　 /　 '+num(k+2)+'　·　'+count+'</span></footer></section>').join('')+'</body></html>'

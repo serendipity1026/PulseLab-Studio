@@ -14,6 +14,7 @@ const assets = {
   REFERENCE50: read('examples/rc50.json'),
   BUCK_HTML: web('buck.html'),
   BUCK_DECK: read('examples/buck.cir'),
+  BOARD_TEMPLATES: {stm:read('src/controller/stm32f103_hal.c'),esp:read('src/controller/esp32_arduino.c'),ti:read('src/controller/c2000_sci.c')},
   CTRL_SOURCE: read('src/controller/ctrl.c'),
   CTRL_BINARY: fs.readFileSync('src/controller/ctrl.wasm').toString('base64'),
   NETWORK_SHADER: web('network.wgsl'),

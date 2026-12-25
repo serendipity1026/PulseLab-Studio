@@ -19,12 +19,16 @@ V51.0.2 respects frozen samples during validation and clears old results after s
 The V51.0.1 standard package opens Quick Check when local AI is unavailable. This patch validates design requests and replay CSVs and clears stale results after thermal edits.
 
 <!-- release -->
-**Build 51.0.6 · bccfdd06db** · 28 tools · [User guide](docs/manual.md)
+**Build 51.1.0 · 581291f099** · 28 tools · [User guide](docs/manual.md)
 
 SPICE 验证 · 示波器 · 控制设计 · 磁件选型 · 拓扑比选 · 孪生实验 · 代码生成 · 工程管理 · 双脉冲 · 原理图 · 自主实验 · 磁场分析 · PCB / EMI · 电热联合 · 数字控制 · 虚拟仪器 · 设备群 · 器件库 · 数值验证 · 工作空间 · 器件模型 · 三维电磁 · PCB 设计 · GPU 瞬态 · 材料装配 · 辐射方向图 · S 参数 · 一键实验室
 <!-- /release -->
 
 ![Design workspace](docs/images/studio.png)
+
+## Hardware manager
+
+Open 数字孪生 → 连接设备 · 硬件管理 to rehearse STM32 communication or inspect a selected COM port. Review raw frames, try baud detection and calibrate channels against two reference points. The receiver can also monitor Modbus RTU responses, classic SLCAN data frames and numeric SCPI replies from an existing source. Test messages stay out of the twin. [Setup guide in Chinese](docs/experiments.md#硬件设备管理器).
 
 ## V51 | Verification
 

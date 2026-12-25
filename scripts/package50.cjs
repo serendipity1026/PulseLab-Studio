@@ -5,7 +5,7 @@ const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex
 const boot='.cache/WebView2Bootstrapper.exe'
 if(!fs.existsSync(boot))exec('curl.exe',['-fsSL','--max-time','90','-o',boot,'https://go.microsoft.com/fwlink/p/?LinkId=2124703'])
 exec('pwsh.exe',['-NoProfile','-NonInteractive','-Command',"$s=Get-AuthenticodeSignature .cache/WebView2Bootstrapper.exe; if($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notlike 'CN=Microsoft Corporation,*'){exit 1}"],{windowsHide:true})
-for(const script of ['check-security','capture-guide','guide'])exec(process.execPath,['scripts/'+script+'.cjs'],{stdio:'inherit',windowsHide:true})
+for(const script of ['check-ports','check-security','capture-guide','guide'])exec(process.execPath,['scripts/'+script+'.cjs'],{stdio:'inherit',windowsHide:true})
 const signing=require('./signing.cjs')
 signing.policy()
 const tmp=fs.mkdtempSync('.cache/package-')

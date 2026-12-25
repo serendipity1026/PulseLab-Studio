@@ -83,6 +83,13 @@ class Studio {
   if(!locked||MainPage("about:blank")||MainPage("http://localhost/")||MainPage(new Uri(Path.Combine(root,"Manual.html")).AbsoluteUri))Environment.Exit(96);
   string ok=await core.ExecuteScriptAsync("!!window.engine23 && !!window.pdfjsLib && !!document.querySelector(\u0027meta[http-equiv=Content-Security-Policy]\u0027) && !!document.getElementById(\u0027buck\u0027).contentDocument.querySelector(\u0027#controls input\u0027)");
   if(ok!="true")Environment.Exit(97);
+  await core.ExecuteScriptAsync("Array.from(document.querySelectorAll('#tabs [data-index]')).find(el=>+el.dataset.index===4).click();document.getElementById('dio').click();document.getElementById('ddryrun').click()");
+  bool monitor=false;
+  for(int poll=0;poll<50&&!monitor;poll++){
+   await System.Threading.Tasks.Task.Delay(100);
+   monitor=await core.ExecuteScriptAsync("document.getElementById('dscanState').textContent.includes('个串口') && document.getElementById('dcounts').textContent.includes('5 / 5') && document.getElementById('dstatusHW').textContent.includes('演练') && !document.getElementById('dserial').disabled")=="true";
+  }
+  if(!monitor)Environment.Exit(93);
   bool denied=false,popup=false;
   core.NavigationStarting+=(sender,e2)=>{if(e2.Uri=="about:blank")denied=e2.Cancel;};
   core.NewWindowRequested+=(sender,e2)=>{if(e2.Uri=="about:blank")popup=e2.Handled;};

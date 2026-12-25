@@ -176,13 +176,14 @@ let p=get(0),run,sim,source='sim',stream=false,playing=false,active=false,legacy
 let native=window.studioDesktop&&window.chrome?.webview
 const send=s=>native&&native.postMessage('dt:'+s)
 const names={sim:'模拟设备 · 合成数据',csv:'CSV 回放',archive:'快照回放',serial:'串口遥测',socket:'本机数据流'}
-function stop(){
+function stop(opening=false){
+ if(!opening)devices.end()
  if(stream){stream=false;playing=false;send('stop')}
  if(ws){ws.onclose=ws.onmessage=ws.onerror=null;ws.close();ws=null}
  if(serial){serial.cancel().catch(()=>{});serial=null}
 }
 function begin(kind,config,rows=[],from=''){
- stop();p=config;source=kind;document.getElementById("dcalc").hidden=p.m>0&&p.m<6;origin=from;queue=rows;seq=0;auto=true;drift=loss=spike=false;cmd=p.cmd;bad=0;cursor=null;run=DT.engine(p);sim=DT.simulator(p);playing=true;clock=0;dirty=true;validation='';$('held').textContent='';$('learn').checked=true
+ stop(kind==='serial'||kind==='socket');p=config;source=kind;document.getElementById("dcalc").hidden=p.m>0&&p.m<6;origin=from;queue=rows;seq=0;auto=true;drift=loss=spike=false;cmd=p.cmd;bad=0;cursor=null;run=DT.engine(p);sim=DT.simulator(p);playing=true;clock=0;dirty=true;validation='';$('held').textContent='';$('learn').checked=true
  $('model').value=p.m;$('identity').textContent=p.name;$('source').textContent=names[kind]+(from?' · '+from:'')
  $('inject').hidden=kind!=='sim';$('seekbox').hidden=!rows.length
  $('pause').hidden=$('restart').hidden=$('speed').hidden=kind==='serial'||kind==='socket'
@@ -443,28 +444,33 @@ $('file').onchange=async e=>{
  note('已载入 '+queue.length+' 帧。')
  }catch(e){note(e.message)}
 }
+const devices=createDeviceManager({$,native,send,visible:()=>active&&!legacy,profile:()=>p,note,download:file,pause:()=>{playing=false;paint()},disconnect:msg=>{stop();note(msg);paint()}})
 function receive(text){
  const first=!run.rows.length
- for(let s of text.split(/\r?\n/)){
+ for(let s of text.split(/[\r\n]+/)){
  if(!s.trim()||s.startsWith('t_s,'))continue
- try{let parsed=DT.parseLine(s,p);if(!acceptDesignFrame(parsed)){bad++;continue}run.ingest(parsed,$('learn').checked);last=performance.now()}catch{bad++}
+ let line
+ try{line=devices.consume(s)}catch{bad++;continue}
+ if(line===null)continue
+ try{let parsed=DT.parseLine(line,p);if(!acceptDesignFrame(parsed)){bad++;continue}run.ingest(parsed,$('learn').checked);last=performance.now()}catch{bad++;devices.invalid()}
  }
  if(first&&run.rows.length)note(names[source]+'已收到有效帧。请核对数值、单位和方向。')
  dirty=true
 }
 function live(kind){
- begin(kind,p);stream=true;last=performance.now();paint();note('连接已打开，等待有效帧。请确认设备主动发送数据。')
+ stream=false;begin(kind,p);stream=true;last=performance.now();devices.opened(kind);paint();note('连接已打开，等待有效帧。请确认设备主动发送数据。')
 }
-$('io').onclick=()=>{$('ports').hidden=false;$('ports').open=!$('ports').open;if(native)send('list')}
+$('io').onclick=()=>{$('ports').hidden=false;$('ports').open=!$('ports').open;devices.scan()}
 $('format').textContent=keys
-$('rescan').onclick=()=>send('list')
+$('rescan').onclick=devices.scan
 $('disconnect').onclick=()=>{stop();note('已断开，保留最后一次接收记录。');paint()}
 if(native){
  native.addEventListener('message',e=>{
  let msg=e.data;if(typeof msg!=='string'||!msg.startsWith('dt:'))return
- if(msg.startsWith('dt:ports:')){
- let a=msg.slice(9).split(',').filter(Boolean);$('portlist').replaceChildren(...(a.length?a.map(x=>new Option(x)):[new Option('未找到串口','')]))
- }else if(msg==='dt:open'){if(active&&!legacy)live('serial');else send('stop')}
+ if(msg.startsWith('dt:devices:'))devices.list(JSON.parse(msg.slice(11)))
+ else if(msg.startsWith('dt:ports:')){
+ devices.list({ports:msg.slice(9).split(',').filter(Boolean),devices:[]})
+ }else if(msg==='dt:open'){if(active&&!legacy&&devices.pending())live('serial');else send('stop')}
  else if(msg.startsWith('dt:row:')&&source==='serial'&&stream)receive(msg.slice(7))
  else if(msg.startsWith('dt:err:')){stop();note(msg.slice(7));paint()}
  })
@@ -472,8 +478,9 @@ if(native){
 $('serial').onclick=async()=>{
  if(native){
  if(!$('portlist').value)return note('未检测到可用串口。')
- stop();playing=false;paint();note('正在连接 '+$('portlist').value+'…');send('open:'+$('portlist').value+':'+$('baud').value);return
+ stop();playing=false;paint();note('正在连接 '+$('portlist').value+'…');devices.open();return
  }
+ if($('protocol').value==='rtu')return note('二进制 Modbus RTU 请使用桌面版。')
  if(!navigator.serial)return note('浏览器不支持 Web Serial。请使用桌面版。')
  let dev,rd
  try{
@@ -483,12 +490,12 @@ $('serial').onclick=async()=>{
  let buf='',decoder=new TextDecoder()
  while(serial===rd){
  let {done,value}=await rd.read();if(done||rd!==serial)break
- buf+=decoder.decode(value,{stream:true});let i=buf.lastIndexOf('\n')
+ buf+=decoder.decode(value,{stream:true}).replaceAll('\r','\n');let i=buf.lastIndexOf('\n')
  if(i>=0){receive(buf.slice(0,i));buf=buf.slice(i+1)}
  if(buf.length>4096){buf='';bad++}
  }
  }catch(e){note(e.message)}
- finally{if(rd&&serial===rd){serial=null;stream=playing=false;note('串口中断');paint()}rd?.releaseLock();try{await dev?.close()}catch{}}
+ finally{if(rd&&serial===rd){serial=null;stream=playing=false;devices.end();note('串口中断');paint()}rd?.releaseLock();try{await dev?.close()}catch{}}
 }
 $('socket').onclick=()=>{
  try{
